@@ -296,11 +296,20 @@
     <details class="settings" id="managerSettings">
       <summary>⚙️ 店長設定</summary>
 
-      <h3>🔔 決済音の生声（なまごえ）</h3>
+      <h3>🔔 決済音（けっさいおん）</h3>
+      <p class="note">支払いが終わったときに、キラッとした音と「カンスク、ペイ！」の声が鳴るよ。音のタイプはここで変えられるよ。</p>
+      <label for="soundStyle">音のタイプ</label>
+      <select id="soundStyle">
+        <option value="kira">✨ キラキラ（おすすめ）</option>
+        <option value="pop">🎈 ポップ</option>
+        <option value="simple">🔔 シンプル</option>
+        <option value="voiceonly">🗣 声だけ</option>
+      </select>
+      <h3>🎙 決済音の生声（なまごえ）</h3>
       <p class="note" id="voiceStatus">まだ生声が設定されていないよ。設定すると、支払い完了のときにその声が鳴るよ。ファイルはこの端末の中だけに保存されて、サーバーには送られないよ。</p>
       <input type="file" id="voiceFile" accept="audio/*,.m4a,.mp3,.wav,.ogg">
       <div class="row" style="margin-top:10px;">
-        <button type="button" class="btn-sub btn-small" id="voiceTestBtn">▶ 生声をテスト</button>
+        <button type="button" class="btn-sub btn-small" id="voiceTestBtn">▶ 決済音をテスト</button>
         <button type="button" class="btn-danger btn-small" id="voiceDeleteBtn">生声を削除</button>
       </div>
 
@@ -531,42 +540,99 @@ function renderVoiceStatus(){
     el.textContent = "まだ生声が設定されていないよ。設定すると、支払い完了のときにその声が鳴るよ。ファイルはこの端末の中だけに保存されて、サーバーには送られないよ。";
   }
 }
-function playBeepAndSpeak(){
+/* 決済音：明るいチャイム →「カンスク、ペイ！」→ キラッと締め。
+   特定サービスの音そのものではなく、カンスク屋オリジナルのジングル。 */
+function soundStyle(){
+  return localStorage.getItem("kansuku_sound_style") || "kira";
+}
+function audioCtx(){
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC) return null;
+  if(!audioCtx.ctx){
+    audioCtx.ctx = new AC();
+    const comp = audioCtx.ctx.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.ratio.value = 6;
+    comp.connect(audioCtx.ctx.destination);
+    audioCtx.out = comp;
+  }
+  if(audioCtx.ctx.state === "suspended") audioCtx.ctx.resume();
+  return audioCtx.ctx;
+}
+function bell(ctx, freq, start, dur, vol){
+  [[1, vol, "sine"], [2, vol * 0.35, "sine"], [3.01, vol * 0.12, "triangle"]].forEach(([mult, v, type]) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = freq * mult;
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.exponentialRampToValueAtTime(v, start + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    o.connect(g); g.connect(audioCtx.out);
+    o.start(start); o.stop(start + dur + 0.05);
+  });
+}
+function playJingle(part){
+  const style = soundStyle();
+  if(style === "voiceonly") return;
   try{
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if(AC){
-      const ctx = playBeepAndSpeak.ctx || (playBeepAndSpeak.ctx = new AC());
-      if(ctx.state === "suspended") ctx.resume();
-      [880, 1174.66, 1567.98].forEach((freq, i) => {
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = "sine"; o.frequency.value = freq;
-        const t = ctx.currentTime + i * 0.13;
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(0.25, t + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
-        o.connect(g); g.connect(ctx.destination);
-        o.start(t); o.stop(t + 0.3);
-      });
+    const ctx = audioCtx();
+    if(!ctx) return;
+    const t = ctx.currentTime + 0.01;
+    if(part === "intro"){
+      if(style === "pop"){
+        // ぽん、ぽん♪ と弾む2音
+        bell(ctx, 1046.5, t, 0.22, 0.22);
+        bell(ctx, 1568.0, t + 0.11, 0.3, 0.24);
+      }else if(style === "simple"){
+        bell(ctx, 1318.5, t, 0.35, 0.2);
+      }else{
+        // キラキラ：駆け上がる3音
+        bell(ctx, 1318.5, t, 0.3, 0.2);
+        bell(ctx, 1760.0, t + 0.09, 0.32, 0.22);
+        bell(ctx, 2637.0, t + 0.18, 0.4, 0.16);
+      }
+    }else{
+      // 締めのキラッ
+      if(style === "simple"){
+        bell(ctx, 1760.0, t, 0.4, 0.18);
+      }else{
+        bell(ctx, 2093.0, t, 0.45, 0.18);
+        bell(ctx, 3135.96, t + 0.07, 0.5, 0.1);
+      }
     }
   }catch(e){ /* 音が出なくても支払いは続ける */ }
+}
+function speakPayName(onDone){
   try{
-    if("speechSynthesis" in window){
-      const u = new SpeechSynthesisUtterance("カンスクペイ！");
-      u.lang = "ja-JP"; u.rate = 1.05; u.pitch = 1.3;
-      speechSynthesis.cancel();
-      speechSynthesis.speak(u);
-    }
-  }catch(e){ /* 同上 */ }
+    if(!("speechSynthesis" in window)){ if(onDone) onDone(); return; }
+    const u = new SpeechSynthesisUtterance("カンスク、ペイ！");
+    u.lang = "ja-JP"; u.rate = 1.12; u.pitch = 1.45; u.volume = 1;
+    const voices = speechSynthesis.getVoices().filter(v => v.lang && v.lang.startsWith("ja"));
+    const preferred = voices.find(v => /nanami|haruka|kyoko|google 日本語|female|女性/i.test(v.name)) || voices[0];
+    if(preferred) u.voice = preferred;
+    let done = false;
+    const finish = () => { if(!done){ done = true; if(onDone) onDone(); } };
+    u.onend = finish; u.onerror = finish;
+    setTimeout(finish, 2500);
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }catch(e){ if(onDone) onDone(); }
+}
+function playBeepAndSpeak(){
+  playJingle("intro");
+  setTimeout(() => speakPayName(() => playJingle("outro")), soundStyle() === "voiceonly" ? 0 : 200);
 }
 async function playPaySound(){
+  try{ if(navigator.vibrate) navigator.vibrate([25, 40, 25]); }catch(e){ /* 同上 */ }
   if(voiceCache && voiceCache.blob){
     try{
+      playJingle("intro");
+      await new Promise(r => setTimeout(r, soundStyle() === "voiceonly" ? 0 : 200));
       const url = URL.createObjectURL(voiceCache.blob);
       const audio = new Audio(url);
-      audio.addEventListener("ended", () => URL.revokeObjectURL(url));
+      audio.addEventListener("ended", () => { URL.revokeObjectURL(url); playJingle("outro"); });
+      audio.addEventListener("error", () => URL.revokeObjectURL(url));
       await audio.play();
       return "voice";
-    }catch(e){ /* 再生できなければ従来の音へ */ }
+    }catch(e){ /* 再生できなければ電子音＋音声合成へ */ }
   }
   playBeepAndSpeak();
   return "beep";
@@ -1123,6 +1189,12 @@ $("payQrFile").addEventListener("change", (e) => { scanImageFile("pay", e.target
 $("managerQrFile").addEventListener("change", (e) => { scanImageFile("manager", e.target.files[0]); e.target.value = ""; });
 
 /* ========== 店長設定：生声 ========== */
+$("soundStyle").value = soundStyle();
+$("soundStyle").addEventListener("change", async (e) => {
+  localStorage.setItem("kansuku_sound_style", e.target.value);
+  await playPaySound();
+  toast("🔔 決済音を変えたよ");
+});
 $("voiceFile").addEventListener("change", async (e) => {
   const file = e.target.files[0];
   e.target.value = "";
@@ -1142,9 +1214,8 @@ $("voiceFile").addEventListener("change", async (e) => {
   }
 });
 $("voiceTestBtn").addEventListener("click", async () => {
-  if(!voiceCache){ toast("まだ生声が設定されていないよ"); return; }
   const kind = await playPaySound();
-  toast(kind === "voice" ? "🔔 生声を鳴らしたよ" : "再生できなかったので電子音を鳴らしたよ");
+  toast(kind === "voice" ? "🔔 生声で鳴らしたよ" : "🔔 決済音を鳴らしたよ");
 });
 $("voiceDeleteBtn").addEventListener("click", async () => {
   if(!voiceCache){ toast("削除する生声がないよ"); return; }
