@@ -104,7 +104,7 @@
   nav.tabs{
     position:fixed; left:0; right:0; bottom:0; z-index:20;
     background:rgba(255,255,255,.96); border-top:2px solid var(--line);
-    display:grid; grid-template-columns:repeat(4,1fr);
+    display:grid; grid-template-columns:repeat(3,1fr);
     padding:8px 8px calc(8px + env(safe-area-inset-bottom));
     backdrop-filter:blur(6px);
   }
@@ -130,13 +130,71 @@
   .hidden{display:none !important;}
   .receipt{background:#fffdf5; border:2px dashed var(--yellow); border-radius:18px; padding:16px; margin-top:14px; text-align:center;}
   .receipt .paid{font-size:30px; font-weight:900;}
+  /* モード表示・切り替え */
+  .mode-bar{display:flex; align-items:center; justify-content:center; gap:10px; margin-top:10px; flex-wrap:wrap;}
+  .mode-badge{
+    display:inline-block; border-radius:999px; padding:5px 14px; font-size:13px; font-weight:900;
+    background:#ffe3ee; color:var(--pink-dark); border:2px solid var(--line);
+  }
+  #modeSwitchBtn{
+    min-height:36px; padding:6px 14px; font-size:13px; font-weight:800;
+    background:transparent; border:2px dashed var(--line); color:var(--muted);
+  }
+  input[type="password"]{
+    width:100%; font-size:22px; padding:13px 14px; border:2px solid var(--line);
+    border-radius:14px; background:#fffdfb; color:var(--ink); font-family:inherit; text-align:center; letter-spacing:.4em;
+  }
+  .pin-error{color:var(--danger); font-weight:800; min-height:1.4em;}
+  .stats-4{grid-template-columns:1fr 1fr;}
+  /* 店長モード：濃い紺〜紫＋金色アクセントの仕事画面 */
+  body[data-mode="manager"]{
+    --pink:#c9a227; --pink-dark:#a8841a; --cream:#17142e; --card:#241f45;
+    --ink:#f4eedd; --muted:#b8b0d4; --line:#453c78; --mint:#3fae8c; --yellow:#ffd166;
+    background:linear-gradient(180deg,#14102b 0,#241a4d 260px,#17142e 100%);
+    color:var(--ink);
+  }
+  body[data-mode="manager"] header h1{color:#ffd166;}
+  body[data-mode="manager"] header p{color:var(--muted);}
+  body[data-mode="manager"] .mode-badge{background:#ffd166; color:#2a2145; border-color:#c9a227;}
+  body[data-mode="manager"] #modeSwitchBtn{border-color:#c9a227; color:#ffd166; background:rgba(255,209,102,.08);}
+  body[data-mode="manager"] .card,
+  body[data-mode="manager"] details.settings{background:var(--card); border-color:var(--line); box-shadow:0 6px 18px rgba(0,0,0,.35);}
+  body[data-mode="manager"] input[type="text"],body[data-mode="manager"] input[type="number"],
+  body[data-mode="manager"] input[type="date"],body[data-mode="manager"] input[type="password"],
+  body[data-mode="manager"] select{background:#1b1738; color:var(--ink); border-color:var(--line);}
+  body[data-mode="manager"] input:focus,body[data-mode="manager"] select:focus{outline-color:#c9a227; border-color:#ffd166;}
+  body[data-mode="manager"] button{background:#2e2760; color:var(--ink); border-color:var(--line);}
+  body[data-mode="manager"] .btn-main{background:linear-gradient(180deg,#ffd166,#e8b93e); color:#2a2145; border-color:#a8841a; box-shadow:0 6px 0 #a8841a;}
+  body[data-mode="manager"] .btn-main:active{box-shadow:0 2px 0 #a8841a;}
+  body[data-mode="manager"] .btn-sub{background:#332b6b;}
+  body[data-mode="manager"] .btn-mint{background:#1e4d3f; border-color:var(--mint); color:#d9f5ea;}
+  body[data-mode="manager"] .btn-danger{background:#4d2430; border-color:#8a3a44; color:#ffb3b8;}
+  body[data-mode="manager"] .chip{background:#2e2760;}
+  body[data-mode="manager"] .chip[aria-pressed="true"]{background:#ffd166; border-color:#c9a227; color:#2a2145;}
+  body[data-mode="manager"] .stat{background:#1b1738; border-color:#453c78;}
+  body[data-mode="manager"] .stat .v{color:#ffd166;}
+  body[data-mode="manager"] .order-card{background:#1f1a40; border-color:var(--line);}
+  body[data-mode="manager"] .badge{background:#1e4d3f; color:#d9f5ea;}
+  body[data-mode="manager"] .badge.done{background:#ffd166; color:#2a2145;}
+  body[data-mode="manager"] .qr-box{background:#fff; border-color:#c9a227;}
+  body[data-mode="manager"] .qr-box .note{color:#7a6a3a;}
+  body[data-mode="manager"] .receipt{background:#2a2145; border-color:#c9a227;}
+  body[data-mode="manager"] nav.tabs{background:rgba(23,20,46,.97); border-top-color:#453c78;}
+  body[data-mode="manager"] nav.tabs button{color:var(--muted);}
+  body[data-mode="manager"] nav.tabs button[aria-selected="true"]{background:#ffd166; color:#2a2145;}
+  body[data-mode="manager"] .modal{background:#241f45; color:var(--ink);}
+  body[data-mode="manager"] #toast{background:#ffd166; color:#2a2145;}
   @media (max-width:380px){ .stats{grid-template-columns:1fr 1fr;} .menu-edit-row{grid-template-columns:54px 1fr 82px 46px;} }
 </style>
 </head>
-<body>
+<body data-mode="customer">
 <header>
   <h1>🍞 スクイーズのお店 カンスク屋 🍩</h1>
   <p>店長：かんな ／ よやく・ポイント・カンスクペイ</p>
+  <div class="mode-bar">
+    <span class="mode-badge" id="modeBadge">🛍 お客さんモード</span>
+    <button type="button" id="modeSwitchBtn">👑 店長さんはこちら</button>
+  </div>
 </header>
 
 <main>
@@ -244,10 +302,11 @@
   <section class="panel" id="panel-manager" role="tabpanel">
     <div class="card">
       <h2>👑 店長画面</h2>
-      <div class="stats">
+      <div class="stats stats-4">
         <div class="stat"><span class="v" id="statTotalSales">0円</span><span class="k">累計うりあげ</span></div>
         <div class="stat"><span class="v" id="statTodaySales">0円</span><span class="k">今日のうりあげ</span></div>
         <div class="stat"><span class="v" id="statVisits">0回</span><span class="k">来店回数</span></div>
+        <div class="stat"><span class="v" id="statTodayOrders">0件</span><span class="k">今日のよやく</span></div>
       </div>
 
       <button type="button" class="btn-main" id="managerScanBtn">📷 店長カメラ（QRをよむ）</button>
@@ -258,16 +317,17 @@
       </label>
       <div id="managerScanResult"></div>
 
-      <h3>💳 店頭用（てんとうよう）支払いQR</h3>
-      <p class="note">金額と商品を入れて作ると、お客さんが読むだけで金額が入るよ。空っぽでも作れるよ。</p>
-      <div class="row">
-        <input type="number" id="shopQrAmount" min="1" step="1" inputmode="numeric" placeholder="金額（円）">
-        <input type="text" id="shopQrItem" maxlength="30" placeholder="商品名">
-      </div>
-      <button type="button" class="btn-sub" id="shopQrBtn" style="width:100%; margin-top:10px;">店頭QRを作り直す</button>
-      <div class="qr-box"><div class="qr-img" id="shopQr"></div></div>
     </div>
 
+    <div class="card">
+      <h2>🧾 最近のうりあげ</h2>
+      <div id="salesHistory"><p class="note">まだ売上（うりあげ）がないよ。</p></div>
+    </div>
+
+  </section>
+
+  <!-- 店長：よやく -->
+  <section class="panel" id="panel-morders" role="tabpanel">
     <div class="card">
       <h2>📋 よやくリスト</h2>
       <div class="chips" id="orderFilter">
@@ -289,12 +349,39 @@
     </div>
 
     <div class="card">
-      <h2>🧾 最近のうりあげ</h2>
-      <div id="salesHistory"><p class="note">まだ売上（うりあげ）がないよ。</p></div>
+      <h2>💳 店頭用（てんとうよう）支払いQR</h2>
+      <p class="note">金額と商品を入れて作ると、お客さんが読むだけで金額が入るよ。空っぽでも作れるよ。</p>
+      <div class="row">
+        <input type="number" id="shopQrAmount" min="1" step="1" inputmode="numeric" placeholder="金額（円）">
+        <input type="text" id="shopQrItem" maxlength="30" placeholder="商品名">
+      </div>
+      <button type="button" class="btn-sub" id="shopQrBtn" style="width:100%; margin-top:10px;">店頭QRを作り直す</button>
+      <div class="qr-box"><div class="qr-img" id="shopQr"></div></div>
     </div>
 
-    <details class="settings" id="managerSettings">
-      <summary>⚙️ 店長設定</summary>
+  </section>
+
+  <!-- 店長：設定 -->
+  <section class="panel" id="panel-settings" role="tabpanel">
+    <div class="card" id="managerSettings">
+      <h2>⚙️ 店長設定</h2>
+
+
+      <h3>🛍 お客さん用リンク</h3>
+      <p class="note">お客さんのスマホでこのQRを読んでもらうと、お客さんモードで開くよ。リンクを送ってもOKだよ。</p>
+      <input type="text" id="customerLink" readonly>
+      <button type="button" class="btn-sub btn-small" id="customerLinkCopyBtn" style="width:100%; margin-top:10px;">リンクをコピーする</button>
+      <div class="qr-box"><div class="qr-img" id="customerLinkQr"></div></div>
+
+      <h3>🔐 店長PIN</h3>
+      <p class="note" id="pinStatus">PINは設定されていないよ。設定すると、お客さんモードから店長モードに入るときに4桁のPINが必要になるよ。</p>
+      <label for="pinNew">新しいPIN（数字4桁）</label>
+      <input type="password" id="pinNew" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••">
+      <div class="row" style="margin-top:10px;">
+        <button type="button" class="btn-mint btn-small" id="pinSetBtn">PINを設定・変更する</button>
+        <button type="button" class="btn-danger btn-small" id="pinClearBtn">PINを解除する</button>
+      </div>
+      <p class="note">PINを忘れたら、このブラウザのサイトデータを消すとPINも消えるよ（予約や売上などのデータも消えるから、忘れない数字にしてね）。PINはこの端末の中だけに保存されて、バックアップには入らないよ。</p>
 
       <h3>🔔 決済音（けっさいおん）</h3>
       <p class="note">支払いが終わったときに、キラッとした音と「カンスク、ペイ！」の声が鳴るよ。音のタイプはここで変えられるよ。</p>
@@ -335,16 +422,31 @@
       <button type="button" class="btn-danger btn-small" id="salesResetBtn" style="width:100%;">売上（うりあげ）をリセットする</button>
       <button type="button" class="btn-sub btn-small hidden" id="undoResetBtn" style="width:100%; margin-top:10px;">↩ リセットをもとに戻す</button>
       <button type="button" class="btn-danger btn-small" id="allDeleteBtn" style="width:100%; margin-top:14px;">全データを削除する</button>
-    </details>
+        </div>
   </section>
 </main>
 
 <nav class="tabs" role="tablist">
-  <button type="button" role="tab" data-tab="reserve" aria-selected="true">🎟<br>よやく</button>
-  <button type="button" role="tab" data-tab="pay" aria-selected="false">💳<br>ペイ</button>
-  <button type="button" role="tab" data-tab="point" aria-selected="false">🌟<br>ポイント</button>
-  <button type="button" role="tab" data-tab="manager" aria-selected="false">👑<br>店長</button>
+  <button type="button" role="tab" class="tab-customer" data-tab="reserve" aria-selected="true">🎟<br>よやく</button>
+  <button type="button" role="tab" class="tab-customer" data-tab="pay" aria-selected="false">💳<br>ペイ</button>
+  <button type="button" role="tab" class="tab-customer" data-tab="point" aria-selected="false">🌟<br>ポイント</button>
+  <button type="button" role="tab" class="tab-manager hidden" data-tab="manager" aria-selected="false">👑<br>店長</button>
+  <button type="button" role="tab" class="tab-manager hidden" data-tab="morders" aria-selected="false">📋<br>よやく</button>
+  <button type="button" role="tab" class="tab-manager hidden" data-tab="settings" aria-selected="false">⚙️<br>設定</button>
 </nav>
+
+<div class="modal-back" id="pinBack" role="dialog" aria-modal="true" aria-label="店長PIN">
+  <div class="modal">
+    <h2>🔐 店長PINを入れてね</h2>
+    <p>店長モードに入るには、4桁のPINが必要だよ。</p>
+    <input type="password" id="pinInput" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••">
+    <p class="pin-error" id="pinError"></p>
+    <div class="row">
+      <button type="button" class="btn-sub" id="pinCancel">やめる</button>
+      <button type="button" class="btn-mint" id="pinOk">店長モードへ</button>
+    </div>
+  </div>
+</div>
 
 <div class="modal-back" id="modalBack" role="dialog" aria-modal="true">
   <div class="modal">
@@ -655,19 +757,145 @@ let payItem = "";
 let orderFilterMode = "all";
 let undoSnapshot = null;
 
-/* ========== タブ ========== */
+/* ========== モード（お客さん／店長）とタブ ========== */
+const CUSTOMER_TABS = ["reserve", "pay", "point"];
+const MANAGER_TABS = ["manager", "morders", "settings"];
+let currentMode = "customer";
+let currentTab = "reserve";
+function tabsFor(mode){ return mode === "manager" ? MANAGER_TABS : CUSTOMER_TABS; }
+
 function switchTab(name){
+  if(!tabsFor(currentMode).includes(name)){
+    name = tabsFor(currentMode)[0];
+  }
+  currentTab = name;
   document.querySelectorAll("nav.tabs button").forEach(b =>
     b.setAttribute("aria-selected", b.dataset.tab === name ? "true" : "false"));
   document.querySelectorAll(".panel").forEach(p =>
     p.classList.toggle("active", p.id === "panel-" + name));
   stopScan("pay"); stopScan("manager");
-  if(name === "manager") renderManager();
+  if(MANAGER_TABS.includes(name)) renderManager();
+  if(name === "settings"){ renderCustomerLink(); renderPinStatus(); }
   if(name === "pay") renderBalance();
   window.scrollTo({top: 0});
 }
 document.querySelectorAll("nav.tabs button").forEach(b =>
   b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+function applyMode(mode){
+  currentMode = mode === "manager" ? "manager" : "customer";
+  document.body.dataset.mode = currentMode;
+  localStorage.setItem("kansuku_mode", currentMode);
+  $("modeBadge").textContent = currentMode === "manager" ? "👑 店長モード" : "🛍 お客さんモード";
+  $("modeSwitchBtn").textContent = currentMode === "manager" ? "🛍 お客さんモードに戻る" : "👑 店長さんはこちら";
+  document.querySelectorAll("nav.tabs .tab-customer").forEach(b =>
+    b.classList.toggle("hidden", currentMode !== "customer"));
+  document.querySelectorAll("nav.tabs .tab-manager").forEach(b =>
+    b.classList.toggle("hidden", currentMode !== "manager"));
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute("content", currentMode === "manager" ? "#241a4d" : "#ff8fb3");
+  stopScan("pay"); stopScan("manager");
+  switchTab(tabsFor(currentMode)[0]);
+}
+async function requestManagerMode(){
+  if(pinIsSet() && !pinUnlocked()){
+    const ok = await promptPin();
+    if(!ok) return false;
+  }
+  applyMode("manager");
+  toast("👑 店長モードだよ");
+  return true;
+}
+$("modeSwitchBtn").addEventListener("click", async () => {
+  if(currentMode === "manager"){
+    applyMode("customer");
+    toast("🛍 お客さんモードに戻ったよ");
+  }else{
+    await requestManagerMode();
+  }
+});
+
+/* 店長PIN（ハッシュ保存・セッション内は再入力不要） */
+function pinIsSet(){ return !!localStorage.getItem("kansuku_manager_pin"); }
+function pinUnlocked(){
+  try{ return sessionStorage.getItem("kansuku_pin_unlocked") === "1"; }catch(e){ return false; }
+}
+function setPinUnlocked(){
+  try{ sessionStorage.setItem("kansuku_pin_unlocked", "1"); }catch(e){ /* 同上 */ }
+}
+async function hashPin(pin){
+  const text = "kansukuya-pin:" + pin;
+  try{
+    if(window.crypto && crypto.subtle && window.TextEncoder){
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+      return "sha256:" + hex;
+    }
+  }catch(e){ /* 簡易ハッシュへ */ }
+  let h1 = 0x811c9dc5, h2 = 5381;
+  for(let i = 0; i < text.length; i++){
+    h1 = Math.imul(h1 ^ text.charCodeAt(i), 0x01000193) >>> 0;
+    h2 = (Math.imul(h2, 33) ^ text.charCodeAt(i)) >>> 0;
+  }
+  return "simple:" + h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0");
+}
+async function verifyPin(pin){
+  const stored = localStorage.getItem("kansuku_manager_pin");
+  if(!stored) return true;
+  return (await hashPin(pin)) === stored;
+}
+let pinResolve = null;
+function promptPin(){
+  return new Promise((resolve) => {
+    pinResolve = resolve;
+    $("pinInput").value = "";
+    $("pinError").textContent = "";
+    $("pinBack").classList.add("show");
+    setTimeout(() => { try{ $("pinInput").focus(); }catch(e){ /* 同上 */ } }, 60);
+  });
+}
+function closePin(v){
+  $("pinBack").classList.remove("show");
+  if(pinResolve){ const r = pinResolve; pinResolve = null; r(v); }
+}
+async function submitPin(){
+  const pin = $("pinInput").value.trim();
+  if(!/^\d{4}$/.test(pin)){
+    $("pinError").textContent = "数字4桁で入れてね。";
+    return;
+  }
+  if(await verifyPin(pin)){
+    setPinUnlocked();
+    closePin(true);
+  }else{
+    $("pinError").textContent = "PINがちがうみたい💦 もう一度ためしてね。";
+    $("pinInput").value = "";
+    try{ $("pinInput").focus(); }catch(e){ /* 同上 */ }
+  }
+}
+$("pinOk").addEventListener("click", submitPin);
+$("pinCancel").addEventListener("click", () => closePin(false));
+$("pinInput").addEventListener("keydown", (e) => { if(e.key === "Enter") submitPin(); });
+function renderPinStatus(){
+  const el = $("pinStatus");
+  if(!el) return;
+  el.textContent = pinIsSet()
+    ? "PINが設定されているよ。お客さんモードから店長モードに入るときに4桁のPINが必要だよ（このタブを閉じるまでは再入力不要）。"
+    : "PINは設定されていないよ。設定すると、お客さんモードから店長モードに入るときに4桁のPINが必要になるよ。";
+}
+
+/* お客さん用リンク */
+function customerUrl(){
+  const base = location.origin && location.origin !== "null"
+    ? location.origin + location.pathname
+    : location.href.split(/[?#]/)[0];
+  return base + "?mode=customer";
+}
+function renderCustomerLink(){
+  const url = customerUrl();
+  $("customerLink").value = url;
+  makeQR($("customerLinkQr"), url);
+}
 
 /* ========== 時間の選択肢 16:00〜23:30 ========== */
 function fillTimes(select){
@@ -919,6 +1147,8 @@ function renderManager(){
     .reduce((sum, s) => sum + (Number(s.amount) || 0), 0);
   $("statTodaySales").textContent = yen(todaySum);
   $("statVisits").textContent = getNum("kansuku_total_visits", 0) + "回";
+  $("statTodayOrders").textContent =
+    loadOrders().filter(o => o.date === today && !o.done).length + "件";
   renderOrders();
   renderSalesHistory(log);
 }
@@ -1301,12 +1531,51 @@ $("menuResetBtn").addEventListener("click", async () => {
   toast("🍰 メニューを最初に戻したよ");
 });
 
+/* ========== 店長設定：お客さん用リンク・PIN ========== */
+$("customerLinkCopyBtn").addEventListener("click", async () => {
+  const url = customerUrl();
+  try{
+    await navigator.clipboard.writeText(url);
+    toast("🛍 お客さん用リンクをコピーしたよ");
+  }catch(e){
+    const input = $("customerLink");
+    input.value = url;
+    input.select();
+    try{ document.execCommand("copy"); toast("🛍 お客さん用リンクをコピーしたよ"); }
+    catch(err){ toast("リンクを長押しでコピーしてね"); }
+  }
+});
+$("pinSetBtn").addEventListener("click", async () => {
+  const pin = $("pinNew").value.trim();
+  if(!/^\d{4}$/.test(pin)){
+    await showAlert("PINを確認してね", "PINは数字4桁で入れてね。");
+    return;
+  }
+  localStorage.setItem("kansuku_manager_pin", await hashPin(pin));
+  setPinUnlocked();
+  $("pinNew").value = "";
+  renderPinStatus();
+  toast("🔐 店長PINを設定したよ");
+});
+$("pinClearBtn").addEventListener("click", async () => {
+  if(!pinIsSet()){ toast("PINは設定されていないよ"); return; }
+  const ok = await showConfirm("PINを解除する？",
+    "解除すると、だれでも店長モードに入れるようになるよ。",
+    "解除する", true);
+  if(!ok) return;
+  localStorage.removeItem("kansuku_manager_pin");
+  try{ sessionStorage.removeItem("kansuku_pin_unlocked"); }catch(e){ /* 同上 */ }
+  renderPinStatus();
+  toast("🔓 店長PINを解除したよ");
+});
+
 /* ========== 店長設定：バックアップ ========== */
 $("backupExportBtn").addEventListener("click", () => {
   const data = {};
   for(let i = 0; i < localStorage.length; i++){
     const key = localStorage.key(i);
-    if(key && key.startsWith("kansuku_")) data[key] = localStorage.getItem(key);
+    if(key && key.startsWith("kansuku_") && key !== "kansuku_manager_pin")
+      data[key] = localStorage.getItem(key);
   }
   const payload = {app: "kansukuya", version: 2, exportedAt: new Date().toISOString(), data};
   const blob = new Blob([JSON.stringify(payload, null, 2)], {type: "application/json"});
@@ -1333,7 +1602,8 @@ $("backupImportFile").addEventListener("change", async (e) => {
   const data = (parsed && typeof parsed === "object" && parsed.data && typeof parsed.data === "object")
     ? parsed.data : parsed;
   const entries = Object.entries(data || {})
-    .filter(([k, v]) => k.startsWith("kansuku_") && (typeof v === "string" || typeof v === "number"));
+    .filter(([k, v]) => k.startsWith("kansuku_") && k !== "kansuku_manager_pin" &&
+      (typeof v === "string" || typeof v === "number"));
   if(!entries.length){
     await showAlert("読み込めなかったよ", "カンスク屋のデータが入っていないファイルみたいだよ。");
     return;
@@ -1345,13 +1615,14 @@ $("backupImportFile").addEventListener("change", async (e) => {
   const oldKeys = [];
   for(let i = 0; i < localStorage.length; i++){
     const key = localStorage.key(i);
-    if(key && key.startsWith("kansuku_")) oldKeys.push(key);
+    if(key && key.startsWith("kansuku_") && key !== "kansuku_manager_pin") oldKeys.push(key);
   }
   oldKeys.forEach(k => localStorage.removeItem(k));
   entries.forEach(([k, v]) => localStorage.setItem(k, String(v)));
   initDefaults();
   refreshAll();
   toast("💾 バックアップを読み込んだよ！");
+  await applyStoredMode();
 });
 
 /* ========== 店長設定：リセット・全削除 ========== */
@@ -1373,6 +1644,7 @@ function restoreSnapshot(data){
   Object.entries(data).forEach(([k, v]) => localStorage.setItem(k, v));
   initDefaults();
   refreshAll();
+  applyStoredMode();
 }
 $("salesResetBtn").addEventListener("click", async () => {
   const ok1 = await showConfirm("売上をリセットする？",
@@ -1429,15 +1701,37 @@ function refreshAll(){
   const payName = localStorage.getItem("kansuku_pay_name") || "";
   $("payName").value = payName;
   if(payName && !$("pointName").value) $("pointName").value = payName;
+  renderCustomerLink();
+  renderPinStatus();
 }
-function init(){
+async function applyStoredMode(){
+  const stored = localStorage.getItem("kansuku_mode");
+  if(stored === "manager"){
+    if(pinIsSet() && !pinUnlocked()){
+      applyMode("customer");
+      const ok = await promptPin();
+      if(ok){ applyMode("manager"); return; }
+      localStorage.setItem("kansuku_mode", "customer");
+      return;
+    }
+    applyMode("manager");
+  }else{
+    applyMode("customer");
+  }
+}
+async function init(){
   initDefaults();
   fillTimes($("reserveTime"));
   fillTimes($("directTime"));
   $("directDate").value = todayStr(0);
   $("reserveDateCustom").value = todayStr(0);
+  const param = new URLSearchParams(location.search).get("mode");
+  if(param === "customer" || param === "manager"){
+    localStorage.setItem("kansuku_mode", param);
+  }
   refreshAll();
   loadVoice();
+  await applyStoredMode();
 }
 init();
 </script>
