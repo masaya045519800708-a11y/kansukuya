@@ -2,1255 +2,1364 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>カンスク屋 予約・ポイント・カンスクペイ</title>
-<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>スクイーズのお店 カンスク屋</title>
+<meta name="theme-color" content="#ff8fb3">
 <style>
-  :root {
-    --pink: #ff85a2;
-    --pink-light: #ffe5ec;
-    --mint: #72efdd;
-    --mint-dark: #38b2ac;
-    --yellow: #ffd166;
-    --pay-red: #ff0033;
-    --cream: #fff9fb;
-    --brown: #5c4033;
-    --shadow: 0 6px 16px rgba(255, 133, 162, 0.25);
+  :root{
+    --pink:#ff8fb3; --pink-dark:#e85d8a; --cream:#fff7ec; --card:#ffffff;
+    --ink:#5b3a42; --muted:#9a737c; --line:#ffd9e4; --mint:#7fd8be;
+    --yellow:#ffd166; --danger:#e5484d; --radius:20px;
   }
-  * { box-sizing: border-box; font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", sans-serif; }
-  body {
-    margin: 0; padding: 0;
-    background: linear-gradient(135deg, #ffe5ec 0%, #e0fbfc 100%);
-    color: var(--brown);
-    min-height: 100vh;
-    padding-bottom: 40px;
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0; color:var(--ink); background:linear-gradient(180deg,#ffeef4 0,#fff7ec 240px,#fff7ec 100%);
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+    padding-bottom:calc(92px + env(safe-area-inset-bottom));
   }
-  header {
-    background: #fff;
-    padding: 14px;
-    text-align: center;
-    border-bottom: 4px dashed var(--pink);
-    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  header{text-align:center; padding:22px 16px 8px;}
+  header h1{margin:0; font-size:clamp(22px,6vw,32px); letter-spacing:.02em;}
+  header p{margin:6px 0 0; color:var(--muted); font-weight:700; font-size:14px;}
+  main{max-width:560px; margin:0 auto; padding:12px 14px 20px;}
+  .panel{display:none;}
+  .panel.active{display:block; animation:fade .18s ease;}
+  @keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;}}
+  .card{
+    background:var(--card); border:2px solid var(--line); border-radius:var(--radius);
+    padding:18px 16px; margin:14px 0; box-shadow:0 6px 18px rgba(232,93,138,.10);
   }
-  header h1 {
-    margin: 0;
-    font-size: 1.3rem;
-    color: var(--pink);
-    text-shadow: 1px 1px 0 var(--yellow);
+  .card h2{margin:0 0 12px; font-size:20px;}
+  .card h3{margin:18px 0 8px; font-size:16px;}
+  label{display:block; font-weight:800; margin:14px 0 6px; font-size:15px;}
+  input[type="text"],input[type="number"],input[type="date"],select{
+    width:100%; font-size:18px; padding:13px 14px; border:2px solid var(--line);
+    border-radius:14px; background:#fffdfb; color:var(--ink); font-family:inherit;
   }
-  header p { margin: 4px 0 0; font-size: 0.78rem; font-weight: bold; }
-
-  .tabs {
-    display: flex;
-    max-width: 480px;
-    margin: 14px auto 0;
-    padding: 0 8px;
-    gap: 4px;
+  input:focus,select:focus{outline:3px solid #ffc7d8; border-color:var(--pink);}
+  .row{display:flex; gap:10px;}
+  .row>*{flex:1;}
+  button{
+    font-family:inherit; font-weight:800; color:var(--ink); cursor:pointer;
+    border:2px solid var(--line); background:#fff; border-radius:999px;
+    padding:13px 18px; font-size:16px; min-height:52px;
   }
-  .tab-btn {
-    flex: 1;
-    padding: 10px 2px;
-    border: none;
-    border-radius: 14px 14px 0 0;
-    font-size: 0.78rem;
-    font-weight: bold;
-    cursor: pointer;
-    background: rgba(255,255,255,0.65);
-    color: var(--brown);
-    transition: 0.2s;
+  button:active{transform:scale(.98);}
+  .btn-main{
+    width:100%; background:linear-gradient(180deg,#ffa4c0,var(--pink)); color:#fff;
+    border-color:var(--pink-dark); font-size:19px; padding:16px; margin-top:16px;
+    box-shadow:0 6px 0 var(--pink-dark);
   }
-  .tab-btn.active {
-    background: #fff;
-    color: var(--pink);
-    box-shadow: 0 -3px 10px rgba(0,0,0,0.05);
+  .btn-main:active{box-shadow:0 2px 0 var(--pink-dark);}
+  .btn-sub{background:#fff0f5;}
+  .btn-mint{background:#e7f8f2; border-color:var(--mint);}
+  .btn-danger{background:#fff1f1; border-color:#ffc9c9; color:var(--danger);}
+  .btn-small{min-height:44px; padding:9px 14px; font-size:14px;}
+  .chips{display:flex; flex-wrap:wrap; gap:9px;}
+  .chip{border-radius:999px; padding:11px 16px; font-size:16px; background:#fff;}
+  .chip[aria-pressed="true"]{background:var(--pink); border-color:var(--pink-dark); color:#fff;}
+  .menu-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .menu-btn{
+    border-radius:18px; padding:14px 8px; font-size:17px; background:#fffdfb;
+    display:flex; flex-direction:column; align-items:center; gap:2px; min-height:86px;
   }
-  .tab-btn.pay-tab.active {
-    color: var(--pay-red);
+  .menu-btn .emoji{font-size:32px; line-height:1.15;}
+  .menu-btn .price{color:var(--muted); font-size:14px;}
+  .menu-btn[aria-pressed="true"]{background:#ffe3ee; border-color:var(--pink-dark); box-shadow:inset 0 0 0 2px var(--pink);}
+  .note{color:var(--muted); font-size:14px; line-height:1.6;}
+  .big-balance{text-align:center; font-size:15px; font-weight:800; color:var(--muted);}
+  .big-balance .amount{display:block; font-size:42px; color:var(--ink); margin:2px 0;}
+  .qr-box{
+    text-align:center; background:#fff; border:2px dashed var(--pink); border-radius:18px;
+    padding:16px 10px; margin-top:14px;
   }
-
-  .container {
-    max-width: 480px;
-    margin: 0 auto;
-    padding: 0 8px;
+  .qr-box .qr-img{display:flex; justify-content:center; min-height:220px; align-items:center;}
+  .qr-box img,.qr-box canvas,.qr-box table{max-width:220px; height:auto;}
+  .ticket-lines{text-align:left; font-size:17px; line-height:1.9; margin:8px 6px;}
+  .stamp-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin:14px 0;}
+  .stamp{
+    aspect-ratio:1; border:2px dashed var(--line); border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-size:26px; background:#fffdfb;
   }
-  .card {
-    background: #fff;
-    border-radius: 0 0 24px 24px;
-    padding: 18px;
-    box-shadow: var(--shadow);
+  .stamp.on{border-style:solid; border-color:var(--pink); background:#ffe3ee;}
+  .stats{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; text-align:center;}
+  .stat{background:#fff7ec; border:2px solid #ffe3c2; border-radius:16px; padding:12px 4px;}
+  .stat .v{font-size:21px; font-weight:900; display:block;}
+  .stat .k{font-size:12px; color:var(--muted); font-weight:800;}
+  .order-card{border:2px solid var(--line); border-radius:16px; padding:13px; margin:10px 0; background:#fffdfb;}
+  .order-card.done{opacity:.65;}
+  .order-head{display:flex; justify-content:space-between; gap:8px; font-weight:900; font-size:17px;}
+  .badge{display:inline-block; border-radius:999px; padding:3px 11px; font-size:13px; font-weight:800; background:#e7f8f2;}
+  .badge.done{background:#ffe9a8;}
+  .order-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;}
+  .sales-item{display:flex; justify-content:space-between; gap:10px; padding:9px 2px; border-bottom:1px dashed var(--line); font-size:15px;}
+  .reader{margin-top:12px; border-radius:16px; overflow:hidden;}
+  .reader:empty{display:none;}
+  details.settings{border:2px solid var(--line); border-radius:var(--radius); background:#fff; margin:14px 0; padding:4px 16px 16px;}
+  details.settings>summary{font-weight:900; font-size:18px; padding:15px 0 5px; cursor:pointer;}
+  details.settings h3{margin:20px 0 8px; font-size:16px;}
+  .menu-edit-row{display:grid; grid-template-columns:64px 1fr 96px 52px; gap:8px; margin:8px 0; align-items:center;}
+  .menu-edit-row input{padding:10px; font-size:16px; text-align:center;}
+  .menu-edit-row input[type="text"].m-name{text-align:left;}
+  .menu-edit-row button{min-height:46px; padding:8px;}
+  nav.tabs{
+    position:fixed; left:0; right:0; bottom:0; z-index:20;
+    background:rgba(255,255,255,.96); border-top:2px solid var(--line);
+    display:grid; grid-template-columns:repeat(4,1fr);
+    padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+    backdrop-filter:blur(6px);
   }
-  .section { display: none; }
-  .section.active { display: block; }
-
-  label {
-    display: block;
-    font-weight: bold;
-    margin: 12px 0 6px;
-    font-size: 0.9rem;
+  nav.tabs button{border:none; background:transparent; border-radius:16px; font-size:15px; padding:10px 2px; min-height:58px; color:var(--muted);}
+  nav.tabs button[aria-selected="true"]{background:#ffe3ee; color:var(--ink);}
+  .modal-back{
+    position:fixed; inset:0; background:rgba(91,58,66,.45); z-index:50;
+    display:none; align-items:center; justify-content:center; padding:20px;
   }
-  .row { display: flex; gap: 8px; }
-  input, select {
-    width: 100%;
-    padding: 11px;
-    border: 2px solid var(--pink-light);
-    border-radius: 14px;
-    font-size: 0.98rem;
-    background: var(--cream);
-    color: var(--brown);
-    outline: none;
+  .modal-back.show{display:flex;}
+  .modal{background:#fff; border-radius:24px; padding:24px 20px; max-width:420px; width:100%; text-align:center;}
+  .modal h2{margin:0 0 10px; font-size:21px;}
+  .modal p{line-height:1.7; font-size:16px; white-space:pre-line;}
+  .modal .row{margin-top:18px;}
+  #toast{
+    position:fixed; left:50%; transform:translate(-50%,20px); bottom:calc(104px + env(safe-area-inset-bottom));
+    background:var(--ink); color:#fff; border-radius:999px; padding:12px 18px; font-weight:800;
+    z-index:60; opacity:0; pointer-events:none; transition:.25s; max-width:92vw; text-align:center;
+    display:flex; gap:12px; align-items:center;
   }
-  input:focus, select:focus { border-color: var(--pink); }
-
-  .date-chips { display: flex; gap: 6px; margin-bottom: 8px; }
-  .chip {
-    flex: 1;
-    padding: 8px 4px;
-    border: 2px solid var(--pink-light);
-    border-radius: 12px;
-    background: #fff;
-    color: var(--brown);
-    font-weight: bold;
-    font-size: 0.85rem;
-    cursor: pointer;
-  }
-  .chip.active { background: var(--pink); color: #fff; border-color: var(--pink); }
-
-  .btn {
-    display: inline-block;
-    width: 100%;
-    padding: 13px;
-    margin-top: 14px;
-    border: none;
-    border-radius: 18px;
-    font-size: 0.98rem;
-    font-weight: bold;
-    cursor: pointer;
-    color: #fff;
-    background: linear-gradient(90deg, #ff85a2, #ff9ebb);
-    box-shadow: 0 4px 0 #e0577b;
-    transition: transform 0.1s;
-    text-align: center;
-    text-decoration: none;
-  }
-  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #e0577b; }
-  .btn-sub {
-    width: auto;
-    margin-top: 0;
-    padding: 0 14px;
-    font-size: 0.85rem;
-    background: var(--yellow);
-    color: var(--brown);
-    box-shadow: 0 3px 0 #d9a734;
-    white-space: nowrap;
-  }
-  .btn-mint {
-    background: linear-gradient(90deg, #38b2ac, #4fd1c5);
-    box-shadow: 0 4px 0 #28807b;
-  }
-  .btn-pay {
-    background: linear-gradient(90deg, #ff0033, #ff4d6d);
-    box-shadow: 0 4px 0 #b30024;
-  }
-  .btn-line {
-    background: #06c755;
-    box-shadow: 0 4px 0 #049c42;
-    font-size: 0.9rem;
-    padding: 12px;
-    margin-top: 10px;
-  }
-  .btn-undo {
-    background: #94a3b8;
-    box-shadow: 0 3px 0 #64748b;
-    font-size: 0.82rem;
-    padding: 8px 12px;
-    margin-top: 10px;
-    width: auto;
-  }
-  .btn-del {
-    background: #fff;
-    color: #ef4444;
-    border: 1.5px solid #fca5a5;
-    box-shadow: none;
-    font-size: 0.8rem;
-    padding: 6px 10px;
-    margin-top: 10px;
-    width: auto;
-  }
-
-  /* チケット・QR表示 */
-  .ticket {
-    margin-top: 16px;
-    background: var(--cream);
-    border: 3px dashed var(--pink);
-    border-radius: 20px;
-    padding: 16px;
-    text-align: center;
-    animation: pop 0.3s ease;
-  }
-  @keyframes pop {
-    0% { transform: scale(0.9); opacity: 0; }
-    100% { transform: scale(1); opacity: 1; }
-  }
-  .ticket-badge {
-    display: inline-block;
-    background: var(--pink);
-    color: #fff;
-    padding: 4px 14px;
-    border-radius: 20px;
-    font-size: 0.88rem;
-    font-weight: bold;
-  }
-  .qr-box {
-    background: #fff;
-    padding: 10px;
-    border-radius: 16px;
-    display: inline-block;
-    margin: 10px 0;
-    border: 2px solid var(--pink-light);
-  }
-  .qr-box img { width: 165px; height: 165px; display: block; }
-  .ticket-info {
-    text-align: left;
-    background: #fff;
-    padding: 12px;
-    border-radius: 12px;
-    font-size: 0.9rem;
-    line-height: 1.7;
-  }
-  .step-note {
-    background: #fff3cd;
-    border-radius: 12px;
-    padding: 10px;
-    font-size: 0.8rem;
-    margin-top: 10px;
-    text-align: left;
-    line-height: 1.5;
-  }
-
-  /* カンスクペイ画面 */
-  .pay-wallet {
-    background: linear-gradient(135deg, #ff0033 0%, #ff5c7c 100%);
-    color: #fff;
-    border-radius: 22px;
-    padding: 18px;
-    box-shadow: 0 6px 16px rgba(255, 0, 51, 0.25);
-    position: relative;
-  }
-  .pay-logo {
-    font-weight: 900;
-    font-size: 1.15rem;
-    letter-spacing: 0.05em;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .voice-test-btn {
-    background: rgba(255,255,255,0.25);
-    color: #fff;
-    border: 1px solid rgba(255,255,255,0.6);
-    border-radius: 12px;
-    padding: 4px 10px;
-    font-size: 0.75rem;
-    font-weight: bold;
-    cursor: pointer;
-  }
-  .pay-balance-box {
-    background: rgba(255,255,255,0.18);
-    border-radius: 14px;
-    padding: 12px;
-    margin: 12px 0;
-    text-align: center;
-  }
-  .pay-balance-num {
-    font-size: 2rem;
-    font-weight: 900;
-    letter-spacing: 0.02em;
-  }
-  .charge-chips {
-    display: flex;
-    gap: 6px;
-  }
-  .charge-btn {
-    flex: 1;
-    background: #fff;
-    color: var(--pay-red);
-    border: none;
-    border-radius: 10px;
-    padding: 7px 4px;
-    font-size: 0.8rem;
-    font-weight: bold;
-    cursor: pointer;
-  }
-  .amount-chips {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-    margin: 8px 0;
-  }
-  .amt-btn {
-    padding: 10px 4px;
-    border: 2px solid #fecdd3;
-    background: #fff1f2;
-    color: var(--pay-red);
-    font-weight: bold;
-    border-radius: 12px;
-    font-size: 0.9rem;
-    cursor: pointer;
-  }
-  .pay-receipt {
-    margin-top: 16px;
-    background: #fff1f2;
-    border: 3px solid var(--pay-red);
-    border-radius: 20px;
-    padding: 16px;
-    text-align: center;
-    animation: pop 0.3s ease;
-  }
-
-  /* ポイントカード画面 */
-  .point-card {
-    background: linear-gradient(135deg, #fff5f8 0%, #fffbeb 100%);
-    border: 3px solid var(--pink);
-    border-radius: 22px;
-    padding: 16px;
-    margin-top: 8px;
-  }
-  .point-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 2px dashed var(--pink-light);
-    padding-bottom: 10px;
-    margin-bottom: 12px;
-  }
-  .rank-badge {
-    background: var(--yellow);
-    color: var(--brown);
-    font-weight: bold;
-    font-size: 0.78rem;
-    padding: 4px 10px;
-    border-radius: 12px;
-  }
-  .stamps-grid {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 8px;
-    margin: 12px 0;
-  }
-  .stamp-slot {
-    aspect-ratio: 1;
-    background: #fff;
-    border: 2px dashed #f9a8d4;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.75rem;
-    font-weight: bold;
-    color: #f472b6;
-  }
-  .stamp-slot.filled {
-    background: #ffe4e6;
-    border: 2.5px solid #fb7185;
-    color: #e11d48;
-    font-size: 1.35rem;
-    animation: pop 0.25s ease;
-  }
-  .stamp-slot.goal { border-color: #f59e0b; background: #fef3c7; }
-  .reward-box {
-    background: #fff;
-    border-radius: 14px;
-    padding: 10px 12px;
-    font-size: 0.84rem;
-    border: 1.5px solid var(--pink-light);
-    margin-top: 10px;
-    line-height: 1.6;
-  }
-
-  /* 店長受付画面 */
-  .scanner-box {
-    width: 100%;
-    border-radius: 16px;
-    overflow: hidden;
-    margin-top: 12px;
-    border: 3px solid var(--mint-dark);
-    display: none;
-  }
-  .sales-banner {
-    background: linear-gradient(90deg, #fef3c7, #fde68a);
-    border: 2px solid #f59e0b;
-    border-radius: 16px;
-    padding: 12px 14px;
-    margin-top: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .filter-bar { display: flex; gap: 8px; margin-top: 16px; align-items: center; }
-  .date-header {
-    background: var(--pink-light);
-    color: var(--brown);
-    font-weight: bold;
-    padding: 6px 12px;
-    border-radius: 10px;
-    margin-top: 14px;
-    font-size: 0.88rem;
-  }
-  .order-card {
-    background: var(--cream);
-    border: 2px solid var(--pink-light);
-    border-radius: 16px;
-    padding: 14px;
-    margin-top: 8px;
-    position: relative;
-  }
-  .order-card.checked-in { background: #f0fdf4; border-color: #86efac; }
-  .status-badge {
-    display: inline-block;
-    font-size: 0.75rem;
-    font-weight: bold;
-    padding: 2px 8px;
-    border-radius: 8px;
-    margin-left: 6px;
-  }
-  .status-reserved { background: #fef08a; color: #854d0e; }
-  .status-arrived { background: #bbf7d0; color: #166534; }
-  .stamp {
-    position: absolute;
-    right: 12px;
-    top: 12px;
-    border: 3px solid #ef4444;
-    color: #ef4444;
-    font-weight: bold;
-    padding: 2px 8px;
-    border-radius: 8px;
-    transform: rotate(-10deg);
-    font-size: 0.82rem;
-  }
-  .card-actions { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
-  .manual-box {
-    margin-top: 12px;
-    padding: 12px;
-    background: #f8fafc;
-    border-radius: 16px;
-    border: 2px dashed #cbd5e1;
-  }
+  #toast.show{opacity:1; transform:translate(-50%,0); pointer-events:auto;}
+  #toast button{background:var(--yellow); border:none; min-height:38px; padding:6px 14px; font-size:14px;}
+  .hidden{display:none !important;}
+  .receipt{background:#fffdf5; border:2px dashed var(--yellow); border-radius:18px; padding:16px; margin-top:14px; text-align:center;}
+  .receipt .paid{font-size:30px; font-weight:900;}
+  @media (max-width:380px){ .stats{grid-template-columns:1fr 1fr;} .menu-edit-row{grid-template-columns:54px 1fr 82px 46px;} }
 </style>
 </head>
 <body>
-
 <header>
   <h1>🍞 スクイーズのお店 カンスク屋 🍩</h1>
   <p>店長：かんな ／ よやく・ポイント・カンスクペイ</p>
 </header>
 
-<div class="tabs">
-  <button class="tab-btn active" id="tab-guest" onclick="switchTab('guest')">🎟 よやく</button>
-  <button class="tab-btn pay-tab" id="tab-pay" onclick="switchTab('pay')">💳 ペイ</button>
-  <button class="tab-btn" id="tab-point" onclick="switchTab('point')">🌟 ポイント</button>
-  <button class="tab-btn" id="tab-staff" onclick="switchTab('staff')">👑 店長</button>
-</div>
-
-<div class="container">
-  <div class="card">
-
-    <!-- ① お客さん予約画面 -->
-    <div id="guest" class="section active">
-      <label>おなまえ（ニックネーム）</label>
+<main>
+  <!-- よやく -->
+  <section class="panel active" id="panel-reserve" role="tabpanel">
+    <div class="card">
+      <h2>🎟 よやくする</h2>
+      <label for="reserveName">お名前（なまえ）</label>
       <div class="row">
-        <input type="text" id="guestName" placeholder="例：パパ、ママ" oninput="syncMemberName(this.value)">
-        <button class="btn btn-sub" onclick="randomName()">🎲 おまかせ</button>
+        <input type="text" id="reserveName" maxlength="20" placeholder="れい：パンダさん" autocomplete="off">
+        <button type="button" class="btn-sub" id="omakaseBtn" style="flex:0 0 auto;">🎲 おまかせ</button>
       </div>
 
-      <label>らいてん日</label>
-      <div class="date-chips">
-        <button class="chip active" onclick="setQuickDate(0, this)">今日</button>
-        <button class="chip" onclick="setQuickDate(1, this)">明日</button>
-        <button class="chip" onclick="setQuickDate(2, this)">明後日</button>
+      <label>いつ来る？（営業 16:00〜24:00）</label>
+      <div class="chips" id="dateChips">
+        <button type="button" class="chip" data-offset="0" aria-pressed="true">今日</button>
+        <button type="button" class="chip" data-offset="1" aria-pressed="false">明日</button>
+        <button type="button" class="chip" data-offset="2" aria-pressed="false">あさって</button>
+        <button type="button" class="chip" data-offset="custom" aria-pressed="false">日付をえらぶ</button>
       </div>
-      <input type="date" id="visitDate" onchange="clearChips()">
+      <input type="date" id="reserveDateCustom" class="hidden" style="margin-top:10px;">
 
-      <label>らいてん時間</label>
-      <select id="visitTime">
-        <option value="16:00">16:00（オープンすぐ！）</option>
-        <option value="16:30">16:30</option>
-        <option value="17:00">17:00</option>
-        <option value="17:30">17:30</option>
-        <option value="18:00">18:00</option>
-        <option value="18:30">18:30</option>
-        <option value="19:00">19:00</option>
-        <option value="19:30">19:30</option>
-        <option value="20:00">20:00</option>
-        <option value="20:30">20:30</option>
-        <option value="21:00">21:00</option>
-        <option value="21:30">21:30</option>
-        <option value="22:00">22:00</option>
-        <option value="22:30">22:30</option>
-        <option value="23:00">23:00</option>
-        <option value="23:30">23:30</option>
-      </select>
+      <label for="reserveTime">時間（じかん）</label>
+      <select id="reserveTime"></select>
 
       <label>おめあてのスクイーズ</label>
-      <select id="itemSelect">
-        <option value="ふわふわ食パン🍞">ふわふわ食パン 🍞</option>
-        <option value="いちごショートケーキ🍰">いちごショートケーキ 🍰</option>
-        <option value="カラフルドーナツ🍩">カラフルドーナツ 🍩</option>
-        <option value="うさぎマシュマロ🐰">うさぎマシュマロ 🐰</option>
-        <option value="にくきゅうプニプニ🐾">にくきゅうプニプニ 🐾</option>
-        <option value="店長おすすめセット✨">店長おすすめセット ✨</option>
-      </select>
+      <div class="menu-grid" id="reserveMenu"></div>
 
-      <button class="btn" onclick="createTicket()">🎫 予約チケットを発行する！</button>
-      <div id="ticketArea"></div>
+      <button type="button" class="btn-main" id="reserveBtn">🎟 QRチケットを作る</button>
     </div>
 
-    <!-- ② カンスクペイ決済画面 -->
-    <div id="pay" class="section">
-      <div class="pay-wallet">
-        <div class="pay-logo">
-          <span>📱 KansukuPay</span>
-          <button class="voice-test-btn" onclick="playPaySound()">🔊 音声テスト</button>
-        </div>
-        <div class="pay-balance-box">
-          <div style="font-size:0.8rem; opacity:0.9;">つかえる残高</div>
-          <div class="pay-balance-num">¥ <span id="payBalance">3,000</span></div>
-        </div>
-        <div class="charge-chips">
-          <button class="charge-btn" onclick="chargePay(500)">＋500円</button>
-          <button class="charge-btn" onclick="chargePay(1000)">＋1,000円</button>
-          <button class="charge-btn" onclick="chargePay(3000)">＋3,000円</button>
-        </div>
+    <div class="card hidden" id="ticketCard">
+      <h2>🎟 よやくチケット</h2>
+      <div class="ticket-lines" id="ticketLines"></div>
+      <div class="qr-box">
+        <div class="qr-img" id="ticketQr"></div>
+        <p class="note">お店に着いたら、このQRを店長さんに見せてね。</p>
       </div>
+      <a id="lineShare" href="#" target="_blank" rel="noopener" style="text-decoration:none;">
+        <button type="button" class="btn-main" style="background:linear-gradient(180deg,#4be07f,#06c755); border-color:#05a648; box-shadow:0 6px 0 #05a648;">💬 LINEで店長に送る</button>
+      </a>
+    </div>
+  </section>
 
-      <button class="btn btn-pay" id="payScanBtn" onclick="togglePayScanner()">📷 お店のQRをスキャンして払う</button>
-      <div id="payReader" class="scanner-box" style="border-color:#ff0033;"></div>
+  <!-- ペイ -->
+  <section class="panel" id="panel-pay" role="tabpanel">
+    <div class="card">
+      <h2>💳 カンスクペイ</h2>
+      <div class="big-balance">のこりのお金<span class="amount" id="balanceAmount">3,000円</span></div>
+      <button type="button" class="btn-mint" id="chargeBtn" style="width:100%;">＋1,000円 チャージする</button>
 
-      <div id="payInputBox" style="margin-top:14px; background:#fff; border:2px solid #fecdd3; border-radius:18px; padding:14px;">
-        <div style="font-size:0.85rem; font-weight:bold; color:#ff0033;" id="payStoreLabel">🏪 支払い先：カンスク屋</div>
-        <label style="margin-top:8px;">お支払い金額（円）</label>
-        <div class="amount-chips">
-          <button class="amt-btn" onclick="setPayAmt(100)">100円</button>
-          <button class="amt-btn" onclick="setPayAmt(300)">300円</button>
-          <button class="amt-btn" onclick="setPayAmt(500)">500円</button>
-          <button class="amt-btn" onclick="setPayAmt(1000)">1000円</button>
-        </div>
-        <input type="number" id="payAmount" placeholder="金額を入力（例：500）" inputmode="numeric">
-        <button class="btn btn-pay" onclick="executePayment()">💸 カンスクペイで支払う！</button>
-      </div>
+      <label for="payName">お名前（ポイントが自動でたまるよ）</label>
+      <input type="text" id="payName" maxlength="20" placeholder="れい：パンダさん" autocomplete="off">
 
-      <div id="payReceiptArea"></div>
+      <label>買うもの（おすと金額が入るよ）</label>
+      <div class="menu-grid" id="payMenu"></div>
+
+      <label for="payAmount">金額（きんがく）円</label>
+      <input type="number" id="payAmount" min="1" step="1" inputmode="numeric" placeholder="れい：300">
+
+      <button type="button" class="btn-sub" id="payScanBtn" style="width:100%; margin-top:14px;">📷 お店のQRコードをよむ</button>
+      <div class="reader" id="payReader"></div>
+      <p class="note" id="payScanNote"></p>
+      <label class="note" style="font-weight:700;">カメラが使えないときは、QRの画像からもよめるよ
+        <input type="file" id="payQrFile" accept="image/*" style="margin-top:6px;">
+      </label>
+
+      <button type="button" class="btn-main" id="payBtn">💳 カンスクペイで支払う</button>
+      <button type="button" class="btn-sub btn-small" id="soundTestBtn" style="width:100%; margin-top:12px;">🔔 決済音（けっさいおん）テスト</button>
     </div>
 
-    <!-- ③ 来店ポイントカード画面 -->
-    <div id="point" class="section">
-      <div class="point-card">
-        <div class="point-header">
-          <div>
-            <div style="font-size:0.78rem; color:#888;">カンスク屋 メンバーズカード</div>
-            <div style="font-size:1.15rem; font-weight:bold;" id="cardMemberName">おきゃくさま さま</div>
-          </div>
-          <span class="rank-badge" id="cardRank">レギュラー会員</span>
+    <div class="receipt hidden" id="receiptCard">
+      <div class="paid">🎉 支払い完了！</div>
+      <div class="ticket-lines" id="receiptLines"></div>
+      <div class="qr-box">
+        <div class="qr-img" id="receiptQr"></div>
+        <p class="note">このQRを店長さんに見せてね。店長さんが読むと売上（うりあげ）に入るよ。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ポイント -->
+  <section class="panel" id="panel-point" role="tabpanel">
+    <div class="card">
+      <h2>🌟 ポイントカード</h2>
+      <label for="pointName">お名前（なまえ）</label>
+      <div class="row">
+        <input type="text" id="pointName" maxlength="20" placeholder="れい：パンダさん" autocomplete="off">
+        <button type="button" class="btn-sub" id="pointShowBtn" style="flex:0 0 auto;">見る</button>
+      </div>
+      <div id="pointArea" class="hidden">
+        <div class="stamp-grid" id="stampGrid"></div>
+        <p id="pointMessage" style="font-weight:800; text-align:center; line-height:1.7;"></p>
+        <div class="qr-box">
+          <div class="qr-img" id="pointQr"></div>
+          <p class="note">店長さんに見せるポイントQRだよ。</p>
         </div>
+        <button type="button" class="btn-danger btn-small" id="pointResetBtn" style="width:100%; margin-top:14px;">ポイントをリセットする</button>
+      </div>
+      <p class="note">スタンプ5個でミニおまけ、10個でVIP特典（とくてん）！<br>カンスクペイで支払うと、自動で1個たまるよ。</p>
+    </div>
+  </section>
 
-        <div style="text-align:center; font-size:0.9rem; font-weight:bold;">
-          現在のスタンプ：<span id="pointCountText" style="font-size:1.3rem; color:var(--pink);">0</span> / 10 個
-        </div>
-
-        <div class="stamps-grid" id="stampsGrid"></div>
-
-        <div class="reward-box">
-          🎁 <b>5個達成：</b>店長からミニおまけプレゼント！<br>
-          👑 <b>10個満タン：</b>VIP昇格＆お好きなスクイーズ特別サービス！
-        </div>
-
-        <div id="rewardActionArea"></div>
-
-        <div style="text-align:center; margin-top:14px; border-top:2px dashed var(--pink-light); padding-top:12px;">
-          <div style="font-size:0.85rem; font-weight:bold; color:#e0577b; margin-bottom:6px;">
-            お店に来たらこのQRを店長に見せてね！
-          </div>
-          <div class="qr-box" style="margin:4px 0;">
-            <img id="pointQrImg" src="" alt="ポイント用QRコード">
-          </div>
-          <button class="btn btn-mint" style="margin-top:8px; padding:11px; font-size:0.92rem;" onclick="addPointByCustomer()">
-            💮 店長にQRを見せたのでスタンプを1個押す！
-          </button>
-        </div>
+  <!-- 店長 -->
+  <section class="panel" id="panel-manager" role="tabpanel">
+    <div class="card">
+      <h2>👑 店長画面</h2>
+      <div class="stats">
+        <div class="stat"><span class="v" id="statTotalSales">0円</span><span class="k">累計うりあげ</span></div>
+        <div class="stat"><span class="v" id="statTodaySales">0円</span><span class="k">今日のうりあげ</span></div>
+        <div class="stat"><span class="v" id="statVisits">0回</span><span class="k">来店回数</span></div>
       </div>
 
-      <details style="margin-top:14px; font-size:0.82rem; color:#666;">
-        <summary style="cursor:pointer;">⚙️ カードのおなまえ変更・リセット</summary>
-        <div style="margin-top:8px; background:#fff; padding:10px; border-radius:12px;">
-          <input type="text" id="memberNameInput" placeholder="会員のおなまえ（例：パパ）" onchange="saveMemberName(this.value)">
-          <button class="btn btn-del" style="width:100%; margin-top:8px;" onclick="resetPoints()">スタンプを0個にリセットする</button>
-        </div>
-      </details>
+      <button type="button" class="btn-main" id="managerScanBtn">📷 店長カメラ（QRをよむ）</button>
+      <div class="reader" id="managerReader"></div>
+      <p class="note" id="managerScanNote">来店チケット・ポイント・支払い完了のQRを、ぜんぶ読めるよ。</p>
+      <label class="note" style="font-weight:700;">カメラが使えないときは、QRの画像からもよめるよ
+        <input type="file" id="managerQrFile" accept="image/*" style="margin-top:6px;">
+      </label>
+      <div id="managerScanResult"></div>
+
+      <h3>💳 店頭用（てんとうよう）支払いQR</h3>
+      <p class="note">金額と商品を入れて作ると、お客さんが読むだけで金額が入るよ。空っぽでも作れるよ。</p>
+      <div class="row">
+        <input type="number" id="shopQrAmount" min="1" step="1" inputmode="numeric" placeholder="金額（円）">
+        <input type="text" id="shopQrItem" maxlength="30" placeholder="商品名">
+      </div>
+      <button type="button" class="btn-sub" id="shopQrBtn" style="width:100%; margin-top:10px;">店頭QRを作り直す</button>
+      <div class="qr-box"><div class="qr-img" id="shopQr"></div></div>
     </div>
 
-    <!-- ④ 店長受付画面 -->
-    <div id="staff" class="section">
-      <div class="sales-banner">
-        <div>
-          <div style="font-size:0.78rem; font-weight:bold; color:#92400e;">💰 カンスク屋 累計うりあげ</div>
-          <div style="font-size:1.4rem; font-weight:900; color:#b45309;">¥ <span id="totalSales">0</span></div>
-        </div>
-        <button class="btn btn-sub" style="padding:8px 10px; font-size:0.78rem;" onclick="resetSales()">リセット</button>
-      </div>
-
-      <p style="margin:12px 0 0; font-size:0.86rem;">来店QR・ポイントQR・支払い完了QRを全部よみとれます！</p>
-      <button class="btn btn-mint" id="scanBtn" onclick="toggleScanner()">📷 店長カメラ起動（受付・売上・ポイント）</button>
-      <div id="reader" class="scanner-box"></div>
-
-      <details class="manual-box">
-        <summary style="font-weight:bold; font-size:0.85rem; cursor:pointer;">🏪 おみせの支払い用QRコード（店頭用）</summary>
-        <div style="text-align:center; margin-top:10px;">
-          <div style="font-size:0.82rem; margin-bottom:4px;">おきゃくさんに「ペイ」で読み取ってもらおう！</div>
-          <div class="qr-box">
-            <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=6&data=KANSUKU_STORE_PAY" alt="店舗決済QR">
-          </div>
-          <div style="font-size:0.75rem; color:#666;">※スクショして印刷するとレジ横に置けます！</div>
-        </div>
-      </details>
-
-      <details class="manual-box">
-        <summary style="font-weight:bold; font-size:0.85rem; cursor:pointer;">✍️ 店長が直接よやくを追加する</summary>
-        <div style="margin-top:10px;">
-          <input type="text" id="mName" placeholder="おなまえ（例：パパ）" style="margin-bottom:6px;">
-          <div class="row" style="margin-bottom:6px;">
-            <input type="date" id="mDate">
-            <input type="time" id="mTime" value="17:00">
-          </div>
-          <input type="text" id="mItem" placeholder="スクイーズ名" value="店長おすすめセット✨" style="margin-bottom:8px;">
-          <button class="btn btn-sub" style="width:100%; padding:10px;" onclick="addManualOrder()">＋ 事前よやくリストに入れる</button>
-        </div>
-      </details>
-
-      <div class="filter-bar">
-        <label style="margin:0; flex:1;">📋 よやくリスト</label>
-        <select id="dateFilter" onchange="renderOrders()" style="width:auto; padding:6px 10px; font-size:0.85rem;">
-          <option value="all">すべての日付</option>
-          <option value="today">今日のよやくだけ</option>
-        </select>
+    <div class="card">
+      <h2>📋 よやくリスト</h2>
+      <div class="chips" id="orderFilter">
+        <button type="button" class="chip" data-filter="all" aria-pressed="true">すべての日付</button>
+        <button type="button" class="chip" data-filter="today" aria-pressed="false">今日だけ</button>
       </div>
       <div id="orderList"></div>
+
+      <h3>➕ 店長が直接よやくを追加</h3>
+      <label for="directName">お名前</label>
+      <input type="text" id="directName" maxlength="20" placeholder="れい：パンダさん" autocomplete="off">
+      <div class="row">
+        <div><label for="directDate">日付</label><input type="date" id="directDate"></div>
+        <div><label for="directTime">時間</label><select id="directTime"></select></div>
+      </div>
+      <label for="directItem">商品</label>
+      <input type="text" id="directItem" maxlength="30" value="店長おすすめセット✨">
+      <button type="button" class="btn-mint" id="directAddBtn" style="width:100%; margin-top:14px;">よやくを追加する</button>
     </div>
 
+    <div class="card">
+      <h2>🧾 最近のうりあげ</h2>
+      <div id="salesHistory"><p class="note">まだ売上（うりあげ）がないよ。</p></div>
+    </div>
+
+    <details class="settings" id="managerSettings">
+      <summary>⚙️ 店長設定</summary>
+
+      <h3>🔔 決済音の生声（なまごえ）</h3>
+      <p class="note" id="voiceStatus">まだ生声が設定されていないよ。設定すると、支払い完了のときにその声が鳴るよ。ファイルはこの端末の中だけに保存されて、サーバーには送られないよ。</p>
+      <input type="file" id="voiceFile" accept="audio/*,.m4a,.mp3,.wav,.ogg">
+      <div class="row" style="margin-top:10px;">
+        <button type="button" class="btn-sub btn-small" id="voiceTestBtn">▶ 生声をテスト</button>
+        <button type="button" class="btn-danger btn-small" id="voiceDeleteBtn">生声を削除</button>
+      </div>
+
+      <h3>🍰 メニュー編集</h3>
+      <p class="note">絵文字・名前・値段を変えられるよ。よやくとペイのボタンに反映されるよ。</p>
+      <div id="menuEditor"></div>
+      <div class="row" style="margin-top:10px;">
+        <button type="button" class="btn-sub btn-small" id="menuAddBtn">＋ 商品を追加</button>
+        <button type="button" class="btn-mint btn-small" id="menuSaveBtn">メニューを保存</button>
+      </div>
+      <button type="button" class="btn-sub btn-small" id="menuResetBtn" style="width:100%; margin-top:10px;">メニューを最初の状態に戻す</button>
+
+      <h3>💾 バックアップ</h3>
+      <p class="note">予約・残高・売上・ポイントなどを1つのファイルに保存できるよ。スマホを買い替えたときは、新しいスマホで読み込んでね。（生声ファイルは入らないよ）</p>
+      <div class="row">
+        <button type="button" class="btn-sub btn-small" id="backupExportBtn">書き出す</button>
+        <label class="btn-sub btn-small" style="display:flex; align-items:center; justify-content:center; border:2px solid var(--line); border-radius:999px; cursor:pointer; margin:0;">読み込む
+          <input type="file" id="backupImportFile" accept="application/json,.json" class="hidden">
+        </label>
+      </div>
+
+      <h3>⚠️ リセット</h3>
+      <button type="button" class="btn-danger btn-small" id="salesResetBtn" style="width:100%;">売上（うりあげ）をリセットする</button>
+      <button type="button" class="btn-sub btn-small hidden" id="undoResetBtn" style="width:100%; margin-top:10px;">↩ リセットをもとに戻す</button>
+      <button type="button" class="btn-danger btn-small" id="allDeleteBtn" style="width:100%; margin-top:14px;">全データを削除する</button>
+    </details>
+  </section>
+</main>
+
+<nav class="tabs" role="tablist">
+  <button type="button" role="tab" data-tab="reserve" aria-selected="true">🎟<br>よやく</button>
+  <button type="button" role="tab" data-tab="pay" aria-selected="false">💳<br>ペイ</button>
+  <button type="button" role="tab" data-tab="point" aria-selected="false">🌟<br>ポイント</button>
+  <button type="button" role="tab" data-tab="manager" aria-selected="false">👑<br>店長</button>
+</nav>
+
+<div class="modal-back" id="modalBack" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h2 id="modalTitle"></h2>
+    <p id="modalMessage"></p>
+    <div class="row">
+      <button type="button" class="btn-sub" id="modalCancel">やめる</button>
+      <button type="button" class="btn-mint" id="modalOk">OK</button>
+    </div>
   </div>
 </div>
+<div id="toast" role="status"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode"></script>
 <script>
-  let staffQrCode = null;
-  let isStaffScanning = false;
-  let payQrCode = null;
-  let isPayScanning = false;
+"use strict";
+/* ========== 基本ユーティリティ ========== */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sanitize = (s, max) => String(s ?? "").replace(/\|/g, "｜").replace(/[\r\n]+/g, " ").trim().slice(0, max || 30);
+const yen = (n) => Number(n || 0).toLocaleString("ja-JP") + "円";
+const ANIMALS = ["パンダ","うさぎ","ねこ","くま","ぺんぎん","きつね","たぬき","ひよこ","ぞう","きりん","さる","ぶた","ひつじ","しか","りす","はむすたー","あざらし","いるか"];
+const DEFAULT_MENU = [
+  {emoji:"🍞", name:"食パン", price:300},
+  {emoji:"🍩", name:"ドーナツ", price:350},
+  {emoji:"🍰", name:"ケーキ", price:500},
+  {emoji:"🐰", name:"うさぎ", price:600},
+];
 
-  // 音声合成リストを事前に読み込む
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.getVoices();
+function dateStr(d){
+  const p = (n) => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+function todayStr(offset){
+  const d = new Date(); d.setDate(d.getDate() + (offset || 0)); return dateStr(d);
+}
+function fmtDate(s){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s || "")) return s || "";
+  const d = new Date(s + "T00:00:00");
+  const youbi = ["日","月","火","水","木","金","土"][d.getDay()];
+  return (d.getMonth() + 1) + "月" + d.getDate() + "日（" + youbi + "）";
+}
+function newId(prefix){
+  return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+/* ========== localStorage（旧版と互換） ========== */
+function getNum(key, def){
+  const v = localStorage.getItem(key);
+  const n = v === null ? NaN : Number(v);
+  return Number.isFinite(n) ? n : def;
+}
+function setNum(key, n){ localStorage.setItem(key, String(n)); }
+function getJSON(key, def){
+  try{ const v = JSON.parse(localStorage.getItem(key)); return v ?? def; }
+  catch(e){ return def; }
+}
+const loadOrders = () => { const v = getJSON("kansuku_orders", []); return Array.isArray(v) ? v : []; };
+const saveOrders = (o) => localStorage.setItem("kansuku_orders", JSON.stringify(o));
+const loadUsedTxs = () => { const v = getJSON("kansuku_used_txs", []); return Array.isArray(v) ? v : []; };
+const loadSalesLog = () => { const v = getJSON("kansuku_sales_log", []); return Array.isArray(v) ? v : []; };
+function loadMenu(){
+  const v = getJSON("kansuku_menu", null);
+  if(Array.isArray(v) && v.length && v.every(m => m && typeof m.name === "string")){
+    return v.map(m => ({emoji: sanitize(m.emoji, 8) || "🍬", name: sanitize(m.name, 20), price: Math.max(0, Math.floor(Number(m.price) || 0))}));
   }
+  return DEFAULT_MENU.map(m => ({...m}));
+}
+const getBalance = () => getNum("kansuku_pay_balance", 3000);
+const getPoints = (name) => Math.min(10, Math.max(0, getNum("kansuku_points_" + name, 0)));
+function addStamp(name){
+  const before = getPoints(name);
+  const after = Math.min(10, before + 1);
+  setNum("kansuku_points_" + name, after);
+  return {before, after};
+}
+function initDefaults(){
+  if(localStorage.getItem("kansuku_pay_balance") === null) setNum("kansuku_pay_balance", 3000);
+  if(localStorage.getItem("kansuku_total_sales") === null) setNum("kansuku_total_sales", 0);
+  if(localStorage.getItem("kansuku_total_visits") === null) setNum("kansuku_total_visits", 0);
+  if(localStorage.getItem("kansuku_orders") === null) saveOrders([]);
+  if(localStorage.getItem("kansuku_used_txs") === null) localStorage.setItem("kansuku_used_txs", "[]");
+}
 
-  function getTodayStr(offsetDays = 0) {
-    const d = new Date();
-    d.setDate(d.getDate() + offsetDays);
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
-  }
-
-  function formatJpDate(dateStr) {
-    if (!dateStr) return '日付なし';
-    const [y, m, d] = dateStr.split('-').map(Number);
-    const dt = new Date(y, m - 1, d);
-    const w = ['日', '月', '火', '水', '木', '金', '土'][dt.getDay()];
-    const today = getTodayStr(0);
-    const tomorrow = getTodayStr(1);
-    let badge = '';
-    if (dateStr === today) badge = '【今日】';
-    else if (dateStr === tomorrow) badge = '【明日】';
-    return `${badge}${m}月${d}日(${w})`;
-  }
-
-  window.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('visitDate').value = getTodayStr(0);
-    document.getElementById('mDate').value = getTodayStr(0);
-
-    if (localStorage.getItem('kansuku_pay_balance') === null) {
-      localStorage.setItem('kansuku_pay_balance', '3000');
-    }
-    updatePayBalanceUI();
-    updateSalesUI();
-
-    const savedName = localStorage.getItem('kansuku_member_name') || '';
-    if (savedName) {
-      document.getElementById('guestName').value = savedName;
-      document.getElementById('memberNameInput').value = savedName;
-    }
-
-    const params = new URLSearchParams(window.location.search);
-    const addParam = params.get('add');
-    if (addParam) {
-      window.history.replaceState({}, document.title, window.location.pathname);
-      switchTab('staff');
-      registerOrder(addParam, 'reserved');
-    }
-    renderPointCard();
+/* ========== モーダル・トースト ========== */
+let modalResolve = null;
+function showConfirm(title, message, okText, danger){
+  return new Promise((resolve) => {
+    modalResolve = resolve;
+    $("modalTitle").textContent = title;
+    $("modalMessage").textContent = message;
+    const ok = $("modalOk");
+    ok.textContent = okText || "OK";
+    ok.className = danger ? "btn-danger" : "btn-mint";
+    $("modalCancel").classList.remove("hidden");
+    $("modalBack").classList.add("show");
   });
+}
+function showAlert(title, message){
+  return new Promise((resolve) => {
+    modalResolve = resolve;
+    $("modalTitle").textContent = title;
+    $("modalMessage").textContent = message;
+    $("modalOk").textContent = "OK";
+    $("modalOk").className = "btn-mint";
+    $("modalCancel").classList.add("hidden");
+    $("modalBack").classList.add("show");
+  });
+}
+function closeModal(v){
+  $("modalBack").classList.remove("show");
+  if(modalResolve){ const r = modalResolve; modalResolve = null; r(v); }
+}
+$("modalOk").addEventListener("click", () => closeModal(true));
+$("modalCancel").addEventListener("click", () => closeModal(false));
 
-  function syncMemberName(val) {
-    if (val.trim()) {
-      localStorage.setItem('kansuku_member_name', val.trim());
-      document.getElementById('memberNameInput').value = val.trim();
+let toastTimer = null;
+function toast(msg, actionLabel, actionFn){
+  const t = $("toast");
+  t.innerHTML = "";
+  const span = document.createElement("span");
+  span.textContent = msg;
+  t.appendChild(span);
+  if(actionLabel && actionFn){
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = actionLabel;
+    b.addEventListener("click", () => { t.classList.remove("show"); actionFn(); });
+    t.appendChild(b);
+  }
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), actionLabel ? 9000 : 3200);
+}
+
+/* ========== QR生成（端末内生成、失敗時のみ外部画像） ========== */
+function makeQR(el, text){
+  el.innerHTML = "";
+  try{
+    if(typeof qrcode !== "function") throw new Error("no qr lib");
+    if(qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs["UTF-8"]){
+      qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
     }
-  }
-
-  function saveMemberName(val) {
-    const clean = val.trim() || 'おきゃくさま';
-    localStorage.setItem('kansuku_member_name', clean);
-    renderPointCard();
-  }
-
-  function setQuickDate(offset, btn) {
-    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('visitDate').value = getTodayStr(offset);
-  }
-
-  function clearChips() {
-    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-  }
-
-  function switchTab(tab) {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-    document.getElementById('tab-' + tab).classList.add('active');
-    document.getElementById(tab).classList.add('active');
-    if (tab === 'staff') { renderOrders(); updateSalesUI(); }
-    if (tab === 'point') renderPointCard();
-    if (tab === 'pay') updatePayBalanceUI();
-    if (tab !== 'staff' && isStaffScanning) stopScanner();
-    if (tab !== 'pay' && isPayScanning) stopPayScanner();
-  }
-
-  function randomName() {
-    const names = ['パパ', 'ママ', 'うさぎさん', 'くまさん', 'ねこちゃん', '常連さん'];
-    const picked = names[Math.floor(Math.random() * names.length)];
-    document.getElementById('guestName').value = picked;
-    syncMemberName(picked);
-  }
-
-  // ① チケット発行
-  function createTicket() {
-    const name = document.getElementById('guestName').value.trim() || 'おきゃくさま';
-    syncMemberName(name);
-    const date = document.getElementById('visitDate').value || getTodayStr(0);
-    const time = document.getElementById('visitTime').value;
-    const item = document.getElementById('itemSelect').value;
-    const id = 'KS-' + Math.floor(1000 + Math.random() * 9000);
-
-    const payload = `KANSUKU|${id}|${name}|${date}|${time}|${item}`;
-    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=${encodeURIComponent(payload)}`;
-
-    const baseUrl = window.location.origin + window.location.pathname;
-    const syncUrl = `${baseUrl}?add=${encodeURIComponent(payload)}`;
-
-    const lineText = `【カンスク屋 事前よやく】\n👤 ${name} さま\n📅 ${formatJpDate(date)} ${time}\n🧸 ${item}\n\n👇店長はここをタップしてリストに入れてね！\n${syncUrl}`;
-    const lineShareUrl = `https://line.me/R/msg/text/?${encodeURIComponent(lineText)}`;
-
-    document.getElementById('ticketArea').innerHTML = `
-      <div class="ticket">
-        <span class="ticket-badge">予約番号：${id}</span>
-        <div class="qr-box">
-          <img src="${qrUrl}" alt="予約QRコード">
-        </div>
-        <div class="ticket-info">
-          👤 <b>おなまえ：</b>${escapeHtml(name)} さま<br>
-          📅 <b>らいてん日：</b>${escapeHtml(formatJpDate(date))}<br>
-          ⏰ <b>じかん：</b>${escapeHtml(time)}<br>
-          🧸 <b>おめあて：</b>${escapeHtml(item)}
-        </div>
-        <div class="step-note">
-          <b>① まずは下の緑ボタンで店長に事前よやくを送ろう！</b><br>
-          <b>② お店についたら上のQRコードを店長に見せてチェックイン！</b>
-        </div>
-        <a href="${lineShareUrl}" target="_blank" class="btn btn-line">💬 LINEで店長に事前よやくを送る</a>
-      </div>
-    `;
-  }
-
-  // ② カンスクペイ機能
-  function updatePayBalanceUI() {
-    const bal = Number(localStorage.getItem('kansuku_pay_balance') || '0');
-    document.getElementById('payBalance').textContent = bal.toLocaleString();
-  }
-
-  function chargePay(amount) {
-    let bal = Number(localStorage.getItem('kansuku_pay_balance') || '0');
-    bal += amount;
-    localStorage.setItem('kansuku_pay_balance', String(bal));
-    playChime();
-    updatePayBalanceUI();
-    alert(`💰 ${amount.toLocaleString()}円 チャージしました！`);
-  }
-
-  function setPayAmt(amt) {
-    document.getElementById('payAmount').value = amt;
-  }
-
-  function togglePayScanner() {
-    if (isPayScanning) stopPayScanner();
-    else startPayScanner();
-  }
-
-  function startPayScanner() {
-    const readerEl = document.getElementById('payReader');
-    readerEl.style.display = 'block';
-    payQrCode = new Html5Qrcode("payReader");
-    payQrCode.start(
-      { facingMode: "environment" },
-      { fps: 10, qrbox: { width: 220, height: 220 } },
-      (decodedText) => {
-        if (decodedText === 'KANSUKU_STORE_PAY') {
-          playChime();
-          stopPayScanner();
-          document.getElementById('payStoreLabel').textContent = '✅ スキャン完了：カンスク屋 本店';
-          document.getElementById('payAmount').focus();
-        } else {
-          alert('カンスク屋のお支払いQRコードではないみたいです！');
-        }
-      },
-      () => {}
-    ).then(() => {
-      isPayScanning = true;
-      document.getElementById('payScanBtn').textContent = '⏹ カメラをとめる';
-    }).catch(() => {
-      alert('カメラを起動できませんでした。下の金額入力からそのまま支払えます！');
-      readerEl.style.display = 'none';
-    });
-  }
-
-  function stopPayScanner() {
-    if (payQrCode && isPayScanning) {
-      payQrCode.stop().then(() => {
-        document.getElementById('payReader').style.display = 'none';
-        document.getElementById('payScanBtn').textContent = '📷 お店のQRをスキャンして払う';
-        isPayScanning = false;
-      });
-    }
-  }
-
-  function executePayment() {
-    const amt = Number(document.getElementById('payAmount').value);
-    if (!amt || amt <= 0) {
-      alert('お支払い金額を入力してね！');
-      return;
-    }
-    let bal = Number(localStorage.getItem('kansuku_pay_balance') || '0');
-    if (bal < amt) {
-      alert('残高が足りません！上のボタンからチャージしてね！');
-      return;
-    }
-
-    const name = localStorage.getItem('kansuku_member_name') || document.getElementById('guestName').value.trim() || 'おきゃくさま';
-    if (!confirm(`カンスク屋に ${amt.toLocaleString()}円 を支払いますか？`)) return;
-
-    bal -= amt;
-    localStorage.setItem('kansuku_pay_balance', String(bal));
-    updatePayBalanceUI();
-
-    // 「カンスクペイ♪」ボイス＆決済音再生
-    playPaySound();
-
-    const txId = 'PAY-' + Math.floor(10000 + Math.random() * 90000);
-    const now = new Date();
-    const timeStr = `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
-    const payPayload = `KANSUKU_PAID|${txId}|${name}|${amt}`;
-    const receiptQr = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=6&data=${encodeURIComponent(payPayload)}`;
-
-    document.getElementById('payAmount').value = '';
-    document.getElementById('payReceiptArea').innerHTML = `
-      <div class="pay-receipt">
-        <div style="color:#ff0033; font-weight:900; font-size:1.1rem;">🎉 カンスクペイ支払い完了！</div>
-        <div style="font-size:1.8rem; font-weight:900; margin:6px 0;">¥ ${amt.toLocaleString()}</div>
-        <div style="font-size:0.82rem; color:#666;">${timeStr} ／ ${escapeHtml(name)} さま</div>
-        <div class="qr-box" style="border-color:#fecdd3; margin-top:10px;">
-          <img src="${receiptQr}" alt="支払い完了QR">
-        </div>
-        <div style="font-size:0.82rem; font-weight:bold; color:#ff0033;">
-          店長のカメラでこの画面を読んでもらうと<br>お店の売上に記録されるよ！
-        </div>
-      </div>
-    `;
-  }
-
-  // ③ ポイントカード描画
-  function renderPointCard() {
-    const name = localStorage.getItem('kansuku_member_name') || document.getElementById('guestName').value.trim() || 'おきゃくさま';
-    const points = Number(localStorage.getItem('kansuku_points') || '0');
-    const totalVisits = Number(localStorage.getItem('kansuku_total_visits') || '0');
-
-    document.getElementById('cardMemberName').textContent = `${name} さま`;
-    document.getElementById('pointCountText').textContent = points;
-
-    let rank = 'レギュラー会員';
-    if (totalVisits >= 10) rank = '👑 ゴールドVIP会員';
-    else if (totalVisits >= 5) rank = '🌟 シルバー常連会員';
-    document.getElementById('cardRank').textContent = rank;
-
-    let gridHtml = '';
-    for (let i = 1; i <= 10; i++) {
-      const isFilled = i <= points;
-      const isGoal = (i === 5 || i === 10);
-      let label = i;
-      if (!isFilled && i === 5) label = '5🎁';
-      if (!isFilled && i === 10) label = '10👑';
-
-      gridHtml += `
-        <div class="stamp-slot ${isFilled ? 'filled' : ''} ${isGoal ? 'goal' : ''}">
-          ${isFilled ? '💮' : label}
-        </div>
-      `;
-    }
-    document.getElementById('stampsGrid').innerHTML = gridHtml;
-
-    const rewardArea = document.getElementById('rewardActionArea');
-    if (points >= 10) {
-      rewardArea.innerHTML = `
-        <button class="btn" style="background:linear-gradient(90deg,#f59e0b,#fbbf24); box-shadow:0 4px 0 #b45309;" onclick="useReward()">
-          👑 10個満タン特典をつかう！（新しいカードへ）
-        </button>
-      `;
-    } else if (points >= 5) {
-      rewardArea.innerHTML = `
-        <div style="background:#fef3c7; padding:8px; border-radius:10px; text-align:center; font-size:0.85rem; font-weight:bold; margin-top:10px; color:#92400e;">
-          🎉 5個達成！店長に画面を見せてミニおまけをもらおう！
-        </div>
-      `;
-    } else {
-      rewardArea.innerHTML = '';
-    }
-
-    const pointPayload = `KANSUKU_PT|${name}|${points}`;
-    document.getElementById('pointQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=6&data=${encodeURIComponent(pointPayload)}`;
-  }
-
-  function addPointByCustomer() {
-    let points = Number(localStorage.getItem('kansuku_points') || '0');
-    let totalVisits = Number(localStorage.getItem('kansuku_total_visits') || '0');
-
-    if (points >= 10) {
-      alert('すでに10個満タンです！上の黄色いボタンで特典をつかってね！');
-      return;
-    }
-    if (!confirm('店長にポイントQRを見せたあと、スタンプを1個押しますか？')) return;
-
-    points += 1;
-    totalVisits += 1;
-    localStorage.setItem('kansuku_points', String(points));
-    localStorage.setItem('kansuku_total_visits', String(totalVisits));
-    playChime();
-    renderPointCard();
-    if (points === 5) alert('🎉 おめでとう！スタンプ5個達成でミニおまけプレゼント！');
-    if (points === 10) alert('👑 すごい！スタンプ10個満タン達成！！');
-  }
-
-  function useReward() {
-    if (!confirm('店長に画面を見せて、10個満タン特典をつかいますか？（スタンプは0に戻って2周目スタート！）')) return;
-    localStorage.setItem('kansuku_points', '0');
-    playChime();
-    renderPointCard();
-  }
-
-  function resetPoints() {
-    if (!confirm('本当にスタンプを0個にリセットしますか？')) return;
-    localStorage.setItem('kansuku_points', '0');
-    renderPointCard();
-  }
-
-  // ④ 店長カメラ・売上・予約管理
-  function updateSalesUI() {
-    const sales = Number(localStorage.getItem('kansuku_total_sales') || '0');
-    document.getElementById('totalSales').textContent = sales.toLocaleString();
-  }
-
-  function resetSales() {
-    if (!confirm('累計うりあげを 0円 にリセットしますか？')) return;
-    localStorage.setItem('kansuku_total_sales', '0');
-    updateSalesUI();
-  }
-
-  function toggleScanner() {
-    if (isStaffScanning) stopScanner();
-    else startScanner();
-  }
-
-  function startScanner() {
-    const readerEl = document.getElementById('reader');
-    readerEl.style.display = 'block';
-    staffQrCode = new Html5Qrcode("reader");
-    staffQrCode.start(
-      { facingMode: "environment" },
-      { fps: 10, qrbox: { width: 220, height: 220 } },
-      (decodedText) => {
-        if (handleScannedQr(decodedText)) stopScanner();
-      },
-      () => {}
-    ).then(() => {
-      isStaffScanning = true;
-      document.getElementById('scanBtn').textContent = '⏹ カメラをとめる';
-    }).catch(() => {
-      alert('カメラを起動できませんでした。ChromeやSafariで開いているか確認してね！');
-      readerEl.style.display = 'none';
-    });
-  }
-
-  function stopScanner() {
-    if (staffQrCode && isStaffScanning) {
-      staffQrCode.stop().then(() => {
-        document.getElementById('reader').style.display = 'none';
-        document.getElementById('scanBtn').textContent = '📷 店長カメラ起動（受付・売上・ポイント）';
-        isStaffScanning = false;
-      });
-    }
-  }
-
-  function handleScannedQr(text) {
-    // 1. カンスクペイ支払い完了QR
-    if (text.startsWith('KANSUKU_PAID|')) {
-      const [, txId, name, amtStr] = text.split('|');
-      const amt = Number(amtStr);
-      const recordedTxs = JSON.parse(localStorage.getItem('kansuku_paid_txs') || '[]');
-      if (recordedTxs.includes(txId)) {
-        alert('このお支払いはすでに売上に登録済みです！');
-        return true;
-      }
-      recordedTxs.push(txId);
-      localStorage.setItem('kansuku_paid_txs', JSON.stringify(recordedTxs));
-
-      let sales = Number(localStorage.getItem('kansuku_total_sales') || '0');
-      sales += amt;
-      localStorage.setItem('kansuku_total_sales', String(sales));
-      updateSalesUI();
-      playPaySound();
-      alert(`💰 カンスクペイ売上確認！\n\n👤 ${name} さまから\n【 ${amt.toLocaleString()}円 】を受け取りました！`);
-      return true;
-    }
-
-    // 2. ポイントカードQR
-    if (text.startsWith('KANSUKU_PT|')) {
-      const [, name, pts] = text.split('|');
-      playChime();
-      alert(`🌟 ポイントカード確認OK！\n\n👤 ${name} さま（現在 ${pts} 個）\nおきゃくさんの画面で「スタンプを1個押す」ボタンを押してもらってね！`);
-      return true;
-    }
-
-    // 3. 来店予約QR
-    return registerOrder(text, 'arrived');
-  }
-
-  function addManualOrder() {
-    const name = document.getElementById('mName').value.trim() || 'おきゃくさま';
-    const date = document.getElementById('mDate').value || getTodayStr(0);
-    const time = document.getElementById('mTime').value || '17:00';
-    const item = document.getElementById('mItem').value.trim() || 'スクイーズ';
-    const id = 'KS-' + Math.floor(1000 + Math.random() * 9000);
-    registerOrder(`KANSUKU|${id}|${name}|${date}|${time}|${item}`, 'reserved');
-    document.getElementById('mName').value = '';
-  }
-
-  function registerOrder(text, mode) {
-    if (!text.startsWith('KANSUKU|')) {
-      alert('カンスク屋のQRコードではないみたいです！');
-      return false;
-    }
-    const parts = text.split('|');
-    if (parts.length < 6) return false;
-    const [, id, name, date, time, item] = parts;
-
-    const orders = JSON.parse(localStorage.getItem('kansuku_orders') || '[]');
-    const existing = orders.find(o => o.id === id);
-
-    if (existing) {
-      if (mode === 'arrived') {
-        existing.arrived = true;
-        localStorage.setItem('kansuku_orders', JSON.stringify(orders));
-        playChime();
-        alert(`🎉 いらっしゃいませ！\n事前よやく済みの「${name} さま」がご来店（チェックイン）しました！`);
-        renderOrders();
-        return true;
-      } else {
-        alert(`「${name} さま（${id}）」はすでに事前よやくリストに入っています！`);
-        renderOrders();
-        return true;
-      }
-    }
-
-    const arrived = (mode === 'arrived');
-    orders.push({ id, name, date, time, item, arrived, done: false });
-    localStorage.setItem('kansuku_orders', JSON.stringify(orders));
-    playChime();
-
-    if (mode === 'reserved') {
-      alert(`📩 事前よやくを受け付けました！\n${formatJpDate(date)} ${time}\n${name} さま（${item}）`);
-    } else {
-      alert(`🎉 ご来店チェックイン！\n${formatJpDate(date)} ${time}\n${name} さまを受け付けました！`);
-    }
-    renderOrders();
+    const qr = qrcode(0, "M");
+    qr.addData(text);
+    qr.make();
+    el.innerHTML = qr.createImgTag(6, 12);
+    const img = el.querySelector("img");
+    if(img){ img.alt = "QRコード"; img.style.width = "220px"; img.style.height = "220px"; }
     return true;
+  }catch(e){
+    const img = document.createElement("img");
+    img.alt = "QRコード";
+    img.width = 220; img.height = 220;
+    img.src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(text);
+    el.appendChild(img);
+    return false;
+  }
+}
+
+/* ========== 決済音（生声 → 電子音＋音声合成） ========== */
+let voiceCache = null;
+function idbOpen(){
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open("kansukuya_voice", 1);
+    req.onupgradeneeded = () => { req.result.createObjectStore("files"); };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function idbOp(mode, fn){
+  const db = await idbOpen();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("files", mode);
+    const req = fn(tx.objectStore("files"));
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+    tx.oncomplete = () => db.close();
+  });
+}
+async function loadVoice(){
+  try{
+    const v = await idbOp("readonly", (s) => s.get("payVoice"));
+    voiceCache = (v && v.blob) ? v : null;
+  }catch(e){ voiceCache = null; }
+  renderVoiceStatus();
+}
+function renderVoiceStatus(){
+  const el = $("voiceStatus");
+  if(voiceCache){
+    el.textContent = "生声「" + voiceCache.name + "」が設定されているよ。支払い完了のときにこの声が鳴るよ。（この端末の中だけに保存）";
+  }else{
+    el.textContent = "まだ生声が設定されていないよ。設定すると、支払い完了のときにその声が鳴るよ。ファイルはこの端末の中だけに保存されて、サーバーには送られないよ。";
+  }
+}
+function playBeepAndSpeak(){
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(AC){
+      const ctx = playBeepAndSpeak.ctx || (playBeepAndSpeak.ctx = new AC());
+      if(ctx.state === "suspended") ctx.resume();
+      [880, 1174.66, 1567.98].forEach((freq, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.value = freq;
+        const t = ctx.currentTime + i * 0.13;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.25, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + 0.3);
+      });
+    }
+  }catch(e){ /* 音が出なくても支払いは続ける */ }
+  try{
+    if("speechSynthesis" in window){
+      const u = new SpeechSynthesisUtterance("カンスクペイ！");
+      u.lang = "ja-JP"; u.rate = 1.05; u.pitch = 1.3;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    }
+  }catch(e){ /* 同上 */ }
+}
+async function playPaySound(){
+  if(voiceCache && voiceCache.blob){
+    try{
+      const url = URL.createObjectURL(voiceCache.blob);
+      const audio = new Audio(url);
+      audio.addEventListener("ended", () => URL.revokeObjectURL(url));
+      await audio.play();
+      return "voice";
+    }catch(e){ /* 再生できなければ従来の音へ */ }
+  }
+  playBeepAndSpeak();
+  return "beep";
+}
+
+/* ========== 状態 ========== */
+let menu = loadMenu();
+let reserveDate = todayStr(0);
+let reserveItem = menu.length ? menu[0].emoji + " " + menu[0].name : "";
+let payItem = "";
+let orderFilterMode = "all";
+let undoSnapshot = null;
+
+/* ========== タブ ========== */
+function switchTab(name){
+  document.querySelectorAll("nav.tabs button").forEach(b =>
+    b.setAttribute("aria-selected", b.dataset.tab === name ? "true" : "false"));
+  document.querySelectorAll(".panel").forEach(p =>
+    p.classList.toggle("active", p.id === "panel-" + name));
+  stopScan("pay"); stopScan("manager");
+  if(name === "manager") renderManager();
+  if(name === "pay") renderBalance();
+  window.scrollTo({top: 0});
+}
+document.querySelectorAll("nav.tabs button").forEach(b =>
+  b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+/* ========== 時間の選択肢 16:00〜23:30 ========== */
+function fillTimes(select){
+  select.innerHTML = "";
+  for(let h = 16; h <= 23; h++){
+    ["00", "30"].forEach(m => {
+      const v = h + ":" + m;
+      const o = document.createElement("option");
+      o.value = v; o.textContent = v;
+      select.appendChild(o);
+    });
+  }
+  select.value = "16:00";
+}
+
+/* ========== メニュー表示（よやく・ペイ共通） ========== */
+function renderMenus(){
+  const reserveBox = $("reserveMenu"), payBox = $("payMenu");
+  reserveBox.innerHTML = ""; payBox.innerHTML = "";
+  if(!menu.some(m => m.emoji + " " + m.name === reserveItem) && menu.length){
+    reserveItem = menu[0].emoji + " " + menu[0].name;
+  }
+  menu.forEach(m => {
+    const label = m.emoji + " " + m.name;
+    const rb = document.createElement("button");
+    rb.type = "button"; rb.className = "menu-btn";
+    rb.setAttribute("aria-pressed", label === reserveItem ? "true" : "false");
+    rb.innerHTML = '<span class="emoji">' + esc(m.emoji) + '</span><span>' + esc(m.name) +
+      '</span><span class="price">' + yen(m.price) + "</span>";
+    rb.addEventListener("click", () => { reserveItem = label; renderMenus(); });
+    reserveBox.appendChild(rb);
+
+    const pb = document.createElement("button");
+    pb.type = "button"; pb.className = "menu-btn";
+    pb.setAttribute("aria-pressed", label === payItem ? "true" : "false");
+    pb.innerHTML = rb.innerHTML;
+    pb.addEventListener("click", () => {
+      payItem = label;
+      $("payAmount").value = m.price;
+      renderMenus();
+      toast(label + " " + yen(m.price) + " を入れたよ");
+    });
+    payBox.appendChild(pb);
+  });
+}
+
+/* ========== よやく ========== */
+$("omakaseBtn").addEventListener("click", () => {
+  const a = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
+  $("reserveName").value = a + "さん";
+});
+$("dateChips").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-offset]");
+  if(!btn) return;
+  document.querySelectorAll("#dateChips .chip").forEach(c =>
+    c.setAttribute("aria-pressed", c === btn ? "true" : "false"));
+  if(btn.dataset.offset === "custom"){
+    const input = $("reserveDateCustom");
+    input.classList.remove("hidden");
+    if(!input.value) input.value = todayStr(0);
+    reserveDate = input.value;
+  }else{
+    $("reserveDateCustom").classList.add("hidden");
+    reserveDate = todayStr(Number(btn.dataset.offset));
+  }
+});
+$("reserveDateCustom").addEventListener("change", (e) => {
+  if(e.target.value) reserveDate = e.target.value;
+});
+
+$("reserveBtn").addEventListener("click", async () => {
+  const name = sanitize($("reserveName").value, 20);
+  if(!name){ await showAlert("お名前を入れてね", "お名前が空っぽだよ。「おまかせ」ボタンでも決められるよ。"); return; }
+  if(!reserveDate){ await showAlert("日付をえらんでね", "いつ来るか決めてね。"); return; }
+  const order = {
+    id: newId("o"), name, date: reserveDate,
+    time: $("reserveTime").value, item: sanitize(reserveItem, 30),
+    done: false, arrived: false,
+  };
+  const orders = loadOrders();
+  orders.push(order);
+  saveOrders(orders);
+
+  $("ticketLines").innerHTML =
+    "👤 お名前：" + esc(order.name) + "<br>" +
+    "📅 日にち：" + esc(fmtDate(order.date)) + "<br>" +
+    "🕐 時間：" + esc(order.time) + "<br>" +
+    "🎁 おめあて：" + esc(order.item);
+  makeQR($("ticketQr"),
+    "KANSUKUYA_ORDER|" + order.id + "|" + order.name + "|" + order.date + "|" + order.time + "|" + order.item);
+  const lineText =
+    "【カンスク屋 よやく】\n" +
+    "お名前：" + order.name + "\n" +
+    "日にち：" + fmtDate(order.date) + "\n" +
+    "時間：" + order.time + "\n" +
+    "おめあて：" + order.item + "\n" +
+    "店長さん、よろしくね！";
+  $("lineShare").href = "https://line.me/R/msg/text/?" + encodeURIComponent(lineText);
+  $("ticketCard").classList.remove("hidden");
+  $("ticketCard").scrollIntoView({behavior: "smooth"});
+  toast("🎟 よやくチケットができたよ！");
+});
+
+/* ========== ペイ ========== */
+function renderBalance(){ $("balanceAmount").textContent = yen(getBalance()); }
+
+async function doCharge(){
+  const ok = await showConfirm("チャージする？",
+    "1,000円チャージするよ。\nのこりのお金：" + yen(getBalance()) + " → " + yen(getBalance() + 1000),
+    "チャージする");
+  if(!ok) return false;
+  setNum("kansuku_pay_balance", getBalance() + 1000);
+  renderBalance();
+  toast("💰 1,000円チャージしたよ！");
+  return true;
+}
+$("chargeBtn").addEventListener("click", doCharge);
+
+$("payName").addEventListener("change", () => {
+  const name = sanitize($("payName").value, 20);
+  $("payName").value = name;
+  if(name) localStorage.setItem("kansuku_pay_name", name);
+});
+$("payAmount").addEventListener("input", () => {
+  if(payItem){ payItem = ""; renderMenus(); }
+});
+$("soundTestBtn").addEventListener("click", async () => {
+  const kind = await playPaySound();
+  toast(kind === "voice" ? "🔔 生声を鳴らしたよ" : "🔔 電子音＋「カンスクペイ！」を鳴らしたよ");
+});
+
+$("payBtn").addEventListener("click", async () => {
+  const amount = Math.floor(Number($("payAmount").value));
+  const name = sanitize($("payName").value, 20);
+  const item = sanitize(payItem, 30) || "おかいもの";
+  if(!Number.isFinite(amount) || amount <= 0){
+    await showAlert("金額を入れてね", "買うものを押すか、金額を数字で入れてね。");
+    return;
+  }
+  const balance = getBalance();
+  if(amount > balance){
+    const wantCharge = await showConfirm("お金が足りないよ💦",
+      "のこりのお金は " + yen(balance) + " だよ。\n" + yen(amount) + " の支払いには、あと " + yen(amount - balance) + " 必要だよ。\nチャージする？",
+      "チャージする");
+    if(wantCharge) await doCharge();
+    return;
+  }
+  const stampNote = name
+    ? "\n🌟 " + name + " のポイントスタンプが1個たまるよ。"
+    : "\n（お名前を入れると、ポイントスタンプが自動でたまるよ）";
+  const ok = await showConfirm("支払う？",
+    item + "　" + yen(amount) + "\nのこりのお金：" + yen(balance) + " → " + yen(balance - amount) + stampNote,
+    "支払う");
+  if(!ok) return;
+
+  setNum("kansuku_pay_balance", balance - amount);
+  renderBalance();
+  if(name) localStorage.setItem("kansuku_pay_name", name);
+
+  let stampMsg = "";
+  if(name){
+    const {before, after} = addStamp(name);
+    if(after >= 10 && before < 10) stampMsg = "🌟 スタンプ10個たまった！VIP特典だよ！店長さんに伝えてね🎉";
+    else if(after >= 10) stampMsg = "🌟 スタンプは10個満タン！VIP特典を使ってね🎉";
+    else if(after === 5) stampMsg = "🌟 スタンプ5個！ミニおまけがもらえるよ🎁";
+    else stampMsg = "🌟 ポイントスタンプ " + after + "個目がたまったよ！";
   }
 
-  function renderOrders() {
-    let orders = JSON.parse(localStorage.getItem('kansuku_orders') || '[]');
-    const filter = document.getElementById('dateFilter').value;
-    const today = getTodayStr(0);
+  const txId = newId("tx");
+  const qrName = name || "おきゃくさん";
+  $("receiptLines").innerHTML =
+    "👤 お名前：" + esc(qrName) + "<br>" +
+    "🎁 商品：" + esc(item) + "<br>" +
+    "💳 支払い：" + yen(amount) + "<br>" +
+    "👛 のこりのお金：" + yen(getBalance()) +
+    (stampMsg ? "<br>" + esc(stampMsg) : "");
+  makeQR($("receiptQr"),
+    "KANSUKUYA_PAID|" + txId + "|" + amount + "|" + qrName + "|" + item);
+  $("receiptCard").classList.remove("hidden");
+  $("receiptCard").scrollIntoView({behavior: "smooth"});
+  await playPaySound();
+  if(name && $("pointName").value.trim() === name) renderPoints(name);
+});
 
-    if (filter === 'today') {
-      orders = orders.filter(o => (o.date || today) === today);
-    }
+/* 店頭QRを読んだとき（お客側） */
+function handlePayScan(text){
+  const parts = String(text || "").trim().split("|");
+  if(parts[0] !== "KANSUKUYA_PAY"){
+    toast("これはお店のQRじゃないみたい💦");
+    return;
+  }
+  const amount = Math.floor(Number(parts[2]));
+  const item = sanitize(parts[3] || "", 30);
+  if(Number.isFinite(amount) && amount > 0){
+    $("payAmount").value = amount;
+    payItem = item;
+    renderMenus();
+    toast("📷 " + (item ? item + " " : "") + yen(amount) + " を入れたよ");
+  }else{
+    toast("📷 カンスク屋のQRだよ。金額を入れてね");
+  }
+}
 
-    orders.sort((a, b) => {
-      const da = (a.date || today) + ' ' + a.time;
-      const db = (b.date || today) + ' ' + b.time;
-      return da.localeCompare(db);
+/* ========== ポイント ========== */
+function renderPoints(name){
+  name = sanitize(name, 20);
+  if(!name){ $("pointArea").classList.add("hidden"); return; }
+  const count = getPoints(name);
+  const grid = $("stampGrid");
+  grid.innerHTML = "";
+  for(let i = 0; i < 10; i++){
+    const d = document.createElement("div");
+    d.className = "stamp" + (i < count ? " on" : "");
+    d.textContent = i < count ? "🌟" : "・";
+    grid.appendChild(d);
+  }
+  let msg = name + " のスタンプ：" + count + " / 10個";
+  if(count >= 10) msg += "\n🎉 VIP特典だよ！店長さんに伝えてね！";
+  else if(count >= 5) msg += "\n🎁 ミニおまけがもらえるよ！あと" + (10 - count) + "個でVIP特典！";
+  else msg += "\nあと" + (5 - count) + "個でミニおまけだよ。";
+  $("pointMessage").textContent = msg;
+  makeQR($("pointQr"), "KANSUKUYA_POINT|" + name + "|" + count);
+  $("pointArea").classList.remove("hidden");
+}
+$("pointShowBtn").addEventListener("click", async () => {
+  const name = sanitize($("pointName").value, 20);
+  $("pointName").value = name;
+  if(!name){ await showAlert("お名前を入れてね", "ポイントを見たいお名前を入れてね。"); return; }
+  renderPoints(name);
+});
+$("pointResetBtn").addEventListener("click", async () => {
+  const name = sanitize($("pointName").value, 20);
+  if(!name) return;
+  const ok = await showConfirm("ポイントをリセットする？",
+    name + " のスタンプ（" + getPoints(name) + "個）を0個に戻すよ。特典を使ったあとに押してね。",
+    "リセットする", true);
+  if(!ok) return;
+  setNum("kansuku_points_" + name, 0);
+  renderPoints(name);
+  toast("🌟 ポイントをリセットしたよ");
+});
+
+/* ========== 店長画面 ========== */
+function renderManager(){
+  $("statTotalSales").textContent = yen(getNum("kansuku_total_sales", 0));
+  const log = loadSalesLog();
+  const today = todayStr(0);
+  const todaySum = log.filter(s => s && s.date === today)
+    .reduce((sum, s) => sum + (Number(s.amount) || 0), 0);
+  $("statTodaySales").textContent = yen(todaySum);
+  $("statVisits").textContent = getNum("kansuku_total_visits", 0) + "回";
+  renderOrders();
+  renderSalesHistory(log);
+}
+function renderSalesHistory(log){
+  const box = $("salesHistory");
+  const recent = (log || loadSalesLog()).slice(-10).reverse();
+  if(!recent.length){
+    box.innerHTML = '<p class="note">まだ売上（うりあげ）がないよ。</p>';
+    return;
+  }
+  box.innerHTML = recent.map(s => {
+    const when = s.at ? new Date(s.at) : null;
+    const whenText = when && !isNaN(when)
+      ? (when.getMonth() + 1) + "/" + when.getDate() + " " +
+        String(when.getHours()).padStart(2, "0") + ":" + String(when.getMinutes()).padStart(2, "0")
+      : (s.date || "");
+    return '<div class="sales-item"><span>' + esc(whenText) + "　" +
+      esc(s.name || "おきゃくさん") + "　" + esc(s.item || "") +
+      '</span><strong>' + yen(s.amount) + "</strong></div>";
+  }).join("");
+}
+function renderOrders(){
+  const box = $("orderList");
+  let orders = loadOrders().slice().sort((a, b) =>
+    (a.date + " " + a.time).localeCompare(b.date + " " + b.time));
+  if(orderFilterMode === "today") orders = orders.filter(o => o.date === todayStr(0));
+  if(!orders.length){
+    box.innerHTML = '<p class="note">よやくはまだないよ。</p>';
+    return;
+  }
+  box.innerHTML = orders.map(o => {
+    const badges =
+      (o.arrived && !o.done ? '<span class="badge">✅ ご来店中！</span> ' : "") +
+      (o.done ? '<span class="badge done">🎉 ごあんない完了</span>' : "");
+    const actions = [];
+    if(!o.arrived && !o.done)
+      actions.push('<button type="button" class="btn-sub btn-small" data-act="arrive" data-id="' + esc(o.id) + '">✅ ご来店中にする</button>');
+    if(!o.done)
+      actions.push('<button type="button" class="btn-mint btn-small" data-act="done" data-id="' + esc(o.id) + '">🎉 ごあんない完了</button>');
+    if(o.done)
+      actions.push('<button type="button" class="btn-sub btn-small" data-act="undo" data-id="' + esc(o.id) + '">↩ もとに戻す</button>');
+    actions.push('<button type="button" class="btn-danger btn-small" data-act="delete" data-id="' + esc(o.id) + '">削除</button>');
+    return '<div class="order-card' + (o.done ? " done" : "") + '">' +
+      '<div class="order-head"><span>' + esc(o.name) + '</span><span>' +
+      esc(fmtDate(o.date)) + " " + esc(o.time) + "</span></div>" +
+      "<div>🎁 " + esc(o.item) + "</div>" +
+      (badges ? "<div style='margin-top:6px;'>" + badges + "</div>" : "") +
+      '<div class="order-actions">' + actions.join("") + "</div></div>";
+  }).join("");
+}
+$("orderFilter").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-filter]");
+  if(!btn) return;
+  orderFilterMode = btn.dataset.filter;
+  document.querySelectorAll("#orderFilter .chip").forEach(c =>
+    c.setAttribute("aria-pressed", c === btn ? "true" : "false"));
+  renderOrders();
+});
+$("orderList").addEventListener("click", async (e) => {
+  const btn = e.target.closest("button[data-act]");
+  if(!btn) return;
+  const orders = loadOrders();
+  const order = orders.find(o => String(o.id) === btn.dataset.id);
+  if(!order) return;
+  if(btn.dataset.act === "arrive"){
+    order.arrived = true;
+    setNum("kansuku_total_visits", getNum("kansuku_total_visits", 0) + 1);
+    saveOrders(orders); renderManager();
+    toast("✅ " + order.name + " ご来店中！");
+  }else if(btn.dataset.act === "done"){
+    const ok = await showConfirm("ごあんない完了にする？",
+      order.name + "（" + fmtDate(order.date) + " " + order.time + "）のごあんないを完了にするよ。",
+      "完了にする");
+    if(!ok) return;
+    order.done = true; order.arrived = true;
+    saveOrders(orders); renderManager();
+    toast("🎉 ごあんない完了！", "もとに戻す", () => {
+      const os = loadOrders();
+      const o = os.find(x => String(x.id) === String(order.id));
+      if(o){ o.done = false; saveOrders(os); renderManager(); }
     });
+  }else if(btn.dataset.act === "undo"){
+    order.done = false;
+    saveOrders(orders); renderManager();
+    toast("↩ もとに戻したよ");
+  }else if(btn.dataset.act === "delete"){
+    const ok = await showConfirm("よやくを削除する？",
+      order.name + "（" + fmtDate(order.date) + " " + order.time + "）のよやくを消すよ。",
+      "削除する", true);
+    if(!ok) return;
+    saveOrders(orders.filter(o => String(o.id) !== String(order.id)));
+    renderManager();
+    toast("🗑 よやくを削除したよ");
+  }
+});
+$("directAddBtn").addEventListener("click", async () => {
+  const name = sanitize($("directName").value, 20);
+  if(!name){ await showAlert("お名前を入れてね", "よやくのお名前を入れてね。"); return; }
+  const orders = loadOrders();
+  orders.push({
+    id: newId("o"), name,
+    date: $("directDate").value || todayStr(0),
+    time: $("directTime").value,
+    item: sanitize($("directItem").value, 30) || "店長おすすめセット✨",
+    done: false, arrived: false,
+  });
+  saveOrders(orders);
+  $("directName").value = "";
+  renderManager();
+  toast("📋 よやくを追加したよ！");
+});
 
-    const listEl = document.getElementById('orderList');
-    if (orders.length === 0) {
-      listEl.innerHTML = '<p style="text-align:center; color:#999; font-size:0.9rem; margin-top:20px;">よやくはまだありません</p>';
+/* 店頭QR */
+function renderShopQr(){
+  const amount = Math.floor(Number($("shopQrAmount").value));
+  const item = sanitize($("shopQrItem").value, 30);
+  let payload = "KANSUKUYA_PAY|カンスク屋";
+  if(Number.isFinite(amount) && amount > 0) payload += "|" + amount + "|" + item;
+  makeQR($("shopQr"), payload);
+}
+$("shopQrBtn").addEventListener("click", () => { renderShopQr(); toast("💳 店頭QRを作ったよ"); });
+
+/* ========== 店長カメラで読んだQRの処理 ========== */
+function managerResult(html){
+  $("managerScanResult").innerHTML =
+    '<div class="receipt" style="text-align:left;">' + html + "</div>";
+}
+function handleManagerScan(text){
+  const parts = String(text || "").trim().split("|");
+  const kind = parts[0];
+
+  if(kind === "KANSUKUYA_ORDER"){
+    const [, id, name, date, time, item] = parts;
+    if(!id || !name){ toast("チケットが読めなかったよ💦"); return; }
+    const orders = loadOrders();
+    let order = orders.find(o => String(o.id) === id);
+    if(order && (order.arrived || order.done)){
+      managerResult("🎟 <strong>" + esc(order.name) + "</strong> さんは、もうご来店中（または完了）だよ。");
       return;
     }
-
-    let currentGroup = '';
-    let html = '';
-
-    orders.forEach(o => {
-      const dStr = o.date || today;
-      if (dStr !== currentGroup) {
-        currentGroup = dStr;
-        html += `<div class="date-header">📅 ${escapeHtml(formatJpDate(dStr))}</div>`;
-      }
-      const badge = o.arrived
-        ? '<span class="status-badge status-arrived">ご来店済</span>'
-        : '<span class="status-badge status-reserved">事前よやく中</span>';
-
-      const actionButtons = !o.done
-        ? `
-          <div class="card-actions">
-            <button class="btn" style="padding:10px; margin-top:10px; font-size:0.9rem; flex:1;" onclick="markDone('${escapeHtml(o.id)}')">💮 ごあんない完了スタンプを押す</button>
-            <button class="btn btn-del" onclick="deleteOrder('${escapeHtml(o.id)}')">🗑️</button>
-          </div>
-        `
-        : `
-          <div class="card-actions">
-            <button class="btn btn-undo" onclick="undoDone('${escapeHtml(o.id)}')">↩️ 間違えたのでもとに戻す</button>
-            <button class="btn btn-del" onclick="deleteOrder('${escapeHtml(o.id)}')">🗑️</button>
-          </div>
-        `;
-
-      html += `
-        <div class="order-card ${o.done ? 'checked-in' : ''}">
-          ${o.done ? '<div class="stamp">ごあんない済 💮</div>' : ''}
-          <div style="font-size:0.8rem; color:#888;">${escapeHtml(o.id)} ${badge}</div>
-          <div style="font-size:1.05rem; font-weight:bold; margin:4px 0;">⏰ ${escapeHtml(o.time)} ／ 👤 ${escapeHtml(o.name)} さま</div>
-          <div style="font-size:0.9rem;">🧸 ${escapeHtml(o.item)}</div>
-          ${actionButtons}
-        </div>
-      `;
-    });
-
-    listEl.innerHTML = html;
-  }
-
-  function markDone(id) {
-    const orders = JSON.parse(localStorage.getItem('kansuku_orders') || '[]');
-    const target = orders.find(o => o.id === id);
-    if (!target) return;
-    if (!confirm(`「${target.name} さま」をごあんない完了にしますか？`)) return;
-    target.arrived = true;
-    target.done = true;
-    localStorage.setItem('kansuku_orders', JSON.stringify(orders));
-    playChime();
-    renderOrders();
-  }
-
-  function undoDone(id) {
-    const orders = JSON.parse(localStorage.getItem('kansuku_orders') || '[]');
-    const target = orders.find(o => o.id === id);
-    if (!target) return;
-    target.done = false;
-    localStorage.setItem('kansuku_orders', JSON.stringify(orders));
-    renderOrders();
-  }
-
-  function deleteOrder(id) {
-    const orders = JSON.parse(localStorage.getItem('kansuku_orders') || '[]');
-    const target = orders.find(o => o.id === id);
-    if (!target) return;
-    if (!confirm(`⚠️ 本当に「${target.name} さま」のよやくを消しますか？\n（消すともとに戻せません）`)) return;
-    const updated = orders.filter(o => o.id !== id);
-    localStorage.setItem('kansuku_orders', JSON.stringify(updated));
-    renderOrders();
-  }
-
-  function playChime() {
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(880, ctx.currentTime);
-      osc.frequency.setValueAtTime(1174.66, ctx.currentTime + 0.12);
-      gain.gain.setValueAtTime(0.15, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.4);
-    } catch(e) {}
-  }
-
-  // 「カンスクペイ♪」音声合成＋チャイム
-  function playPaySound() {
-    // 1. 音声合成で「カンスクペイ！」と喋らせる
-    if ('speechSynthesis' in window) {
-      try {
-        window.speechSynthesis.cancel();
-        const uttr = new SpeechSynthesisUtterance('カンスクペイ！');
-        uttr.lang = 'ja-JP';
-        uttr.pitch = 1.35; // 明るめの高い声
-        uttr.rate = 1.15;  // テンポよく
-        uttr.volume = 1.0;
-        const voices = window.speechSynthesis.getVoices();
-        const jpVoice = voices.find(v => v.lang.includes('ja'));
-        if (jpVoice) uttr.voice = jpVoice;
-        window.speechSynthesis.speak(uttr);
-      } catch(e) {}
+    if(!order){
+      order = {id, name: sanitize(name, 20), date: date || todayStr(0),
+               time: time || "16:00", item: sanitize(item || "", 30),
+               done: false, arrived: false};
+      orders.push(order);
     }
-
-    // 2. 声の直後にキラッとした決済完了音を鳴らす
-    setTimeout(() => {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const notes = [1046.50, 1567.98];
-        notes.forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.09);
-          gain.gain.setValueAtTime(0.16, ctx.currentTime + idx * 0.09);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.09 + 0.35);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + idx * 0.09);
-          osc.stop(ctx.currentTime + idx * 0.09 + 0.35);
-        });
-      } catch(e) {}
-    }, 550);
+    order.arrived = true;
+    saveOrders(orders);
+    setNum("kansuku_total_visits", getNum("kansuku_total_visits", 0) + 1);
+    renderManager();
+    managerResult("✅ <strong>" + esc(order.name) + "</strong> さん、ご来店中！<br>" +
+      esc(fmtDate(order.date)) + " " + esc(order.time) + "　🎁 " + esc(order.item));
+    toast("✅ ご来店を登録したよ！");
+    return;
   }
 
-  function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  if(kind === "KANSUKUYA_PAID"){
+    const txId = parts[1];
+    const amount = Math.floor(Number(parts[2]));
+    const name = sanitize(parts[3] || "", 20) || "おきゃくさん";
+    const item = sanitize(parts[4] || "", 30);
+    if(!txId || !Number.isFinite(amount) || amount <= 0){
+      toast("支払いQRが読めなかったよ💦"); return;
+    }
+    const used = loadUsedTxs();
+    if(used.includes(txId)){
+      managerResult("⚠️ この支払いは、もう売上に入っているよ（二重登録防止）。<br>" +
+        esc(name) + "　" + esc(item) + "　" + yen(amount));
+      toast("⚠️ もう登録済みの支払いだよ");
+      return;
+    }
+    used.push(txId);
+    localStorage.setItem("kansuku_used_txs", JSON.stringify(used));
+    setNum("kansuku_total_sales", getNum("kansuku_total_sales", 0) + amount);
+    const log = loadSalesLog();
+    log.push({txId, amount, name, item, date: todayStr(0), at: new Date().toISOString()});
+    localStorage.setItem("kansuku_sales_log", JSON.stringify(log));
+    renderManager();
+    managerResult("💰 売上に登録したよ！<br><strong>" + esc(name) + "</strong>　" +
+      esc(item) + "　<strong>" + yen(amount) + "</strong><br>累計うりあげ：" +
+      yen(getNum("kansuku_total_sales", 0)));
+    toast("💰 売上 " + yen(amount) + " を登録したよ！");
+    return;
   }
+
+  if(kind === "KANSUKUYA_POINT"){
+    const name = sanitize(parts[1] || "", 20);
+    if(!name){ toast("ポイントQRが読めなかったよ💦"); return; }
+    const count = getPoints(name);
+    managerResult("🌟 <strong>" + esc(name) + "</strong> のポイントカード<br>" +
+      "この端末のスタンプ：" + count + " / 10個" +
+      (count >= 10 ? "<br>🎉 VIP特典だよ！" : count >= 5 ? "<br>🎁 ミニおまけだよ！" : "") +
+      '<div style="margin-top:12px;"><button type="button" class="btn-mint btn-small" id="managerStampBtn">🌟 スタンプを1個あげる</button></div>');
+    const btn = $("managerStampBtn");
+    if(btn) btn.addEventListener("click", () => {
+      const {after} = addStamp(name);
+      toast("🌟 " + name + " のスタンプ：" + after + "個");
+      handleManagerScan(text);
+    });
+    return;
+  }
+
+  if(kind === "KANSUKUYA_PAY"){
+    managerResult("💳 これは店頭用の支払いQRだよ。お客さんに読んでもらってね。");
+    return;
+  }
+  toast("カンスク屋のQRじゃないみたい💦");
+}
+
+/* ========== QR読み取り（カメラ・画像） ========== */
+const scanners = {pay: null, manager: null};
+async function stopScan(which){
+  const s = scanners[which];
+  if(!s) return;
+  scanners[which] = null;
+  try{ await s.stop(); }catch(e){ /* 止まっていればOK */ }
+  try{ s.clear(); }catch(e){ /* 同上 */ }
+  $(which === "pay" ? "payScanBtn" : "managerScanBtn").textContent =
+    which === "pay" ? "📷 お店のQRコードをよむ" : "📷 店長カメラ（QRをよむ）";
+}
+async function startScan(which){
+  const btn = $(which === "pay" ? "payScanBtn" : "managerScanBtn");
+  const note = $(which === "pay" ? "payScanNote" : "managerScanNote");
+  if(scanners[which]){ await stopScan(which); note.textContent = ""; return; }
+  await stopScan(which === "pay" ? "manager" : "pay");
+  if(typeof Html5Qrcode === "undefined"){
+    note.textContent = "QR読み取りの準備ができなかったよ。インターネットにつないで、ページを開き直してね。金額の手入力でも支払えるよ。";
+    return;
+  }
+  const readerId = which === "pay" ? "payReader" : "managerReader";
+  const scanner = new Html5Qrcode(readerId);
+  scanners[which] = scanner;
+  btn.textContent = "⏹ カメラを止める";
+  note.textContent = "QRコードをカメラに映してね…";
+  try{
+    await scanner.start(
+      {facingMode: "environment"},
+      {fps: 10, qrbox: {width: 250, height: 250}},
+      async (decoded) => {
+        await stopScan(which);
+        note.textContent = "";
+        if(which === "pay") handlePayScan(decoded);
+        else handleManagerScan(decoded);
+      },
+      () => { /* 読めないフレームは無視 */ }
+    );
+  }catch(e){
+    scanners[which] = null;
+    btn.textContent = which === "pay" ? "📷 お店のQRコードをよむ" : "📷 店長カメラ（QRをよむ）";
+    note.textContent = "カメラが使えなかったよ💦 ブラウザでカメラの許可（きょか）を確認してね。" +
+      "許可してもダメなときは、下の「QRの画像」から読むか、金額を手で入れてね。";
+  }
+}
+$("payScanBtn").addEventListener("click", () => startScan("pay"));
+$("managerScanBtn").addEventListener("click", () => startScan("manager"));
+
+async function scanImageFile(which, file){
+  if(!file) return;
+  const note = $(which === "pay" ? "payScanNote" : "managerScanNote");
+  if(typeof Html5Qrcode === "undefined"){
+    note.textContent = "QR読み取りの準備ができなかったよ。インターネットにつないで開き直してね。";
+    return;
+  }
+  const readerId = which === "pay" ? "payReader" : "managerReader";
+  const scanner = new Html5Qrcode(readerId);
+  try{
+    const decoded = await scanner.scanFile(file, false);
+    if(which === "pay") handlePayScan(decoded);
+    else handleManagerScan(decoded);
+  }catch(e){
+    note.textContent = "画像からQRが読めなかったよ💦 QRが大きく写った画像で試してね。";
+  }finally{
+    try{ scanner.clear(); }catch(e){ /* 同上 */ }
+  }
+}
+$("payQrFile").addEventListener("change", (e) => { scanImageFile("pay", e.target.files[0]); e.target.value = ""; });
+$("managerQrFile").addEventListener("change", (e) => { scanImageFile("manager", e.target.files[0]); e.target.value = ""; });
+
+/* ========== 店長設定：生声 ========== */
+$("voiceFile").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if(!file) return;
+  if(file.size > 10 * 1024 * 1024){
+    await showAlert("ファイルが大きすぎるよ", "10MBより小さい音声ファイルにしてね。短い「カンスクペイ！」の声がおすすめだよ。");
+    return;
+  }
+  try{
+    const record = {blob: file, name: file.name};
+    await idbOp("readwrite", (s) => s.put(record, "payVoice"));
+    voiceCache = record;
+    renderVoiceStatus();
+    toast("🔔 生声を設定したよ！テストしてみてね");
+  }catch(err){
+    await showAlert("保存できなかったよ", "このブラウザでは生声を保存できなかったみたい。電子音＋音声合成のまま使えるよ。");
+  }
+});
+$("voiceTestBtn").addEventListener("click", async () => {
+  if(!voiceCache){ toast("まだ生声が設定されていないよ"); return; }
+  const kind = await playPaySound();
+  toast(kind === "voice" ? "🔔 生声を鳴らしたよ" : "再生できなかったので電子音を鳴らしたよ");
+});
+$("voiceDeleteBtn").addEventListener("click", async () => {
+  if(!voiceCache){ toast("削除する生声がないよ"); return; }
+  const ok = await showConfirm("生声を削除する？",
+    "「" + voiceCache.name + "」をこの端末から消すよ。決済音は電子音＋音声合成に戻るよ。",
+    "削除する", true);
+  if(!ok) return;
+  try{ await idbOp("readwrite", (s) => s.delete("payVoice")); }catch(e){ /* 同上 */ }
+  voiceCache = null;
+  renderVoiceStatus();
+  toast("🗑 生声を削除したよ");
+});
+
+/* ========== 店長設定：メニュー編集 ========== */
+function renderMenuEditor(){
+  const box = $("menuEditor");
+  box.innerHTML = "";
+  menu.forEach((m) => box.appendChild(menuEditRow(m)));
+}
+function menuEditRow(m){
+  const row = document.createElement("div");
+  row.className = "menu-edit-row";
+  row.innerHTML =
+    '<input type="text" class="m-emoji" maxlength="8" value="' + esc(m.emoji) + '" aria-label="絵文字">' +
+    '<input type="text" class="m-name" maxlength="20" value="' + esc(m.name) + '" aria-label="商品名">' +
+    '<input type="number" class="m-price" min="0" step="1" inputmode="numeric" value="' + esc(m.price) + '" aria-label="値段">' +
+    '<button type="button" class="btn-danger btn-small" aria-label="この商品を削除">🗑</button>';
+  row.querySelector("button").addEventListener("click", async () => {
+    if(document.querySelectorAll(".menu-edit-row").length <= 1){
+      toast("商品は1つ以上必要だよ");
+      return;
+    }
+    const ok = await showConfirm("商品を削除する？",
+      "この行の商品をメニューから消すよ。「メニューを保存」を押すまでは反映されないよ。",
+      "削除する", true);
+    if(ok) row.remove();
+  });
+  return row;
+}
+$("menuAddBtn").addEventListener("click", () => {
+  $("menuEditor").appendChild(menuEditRow({emoji: "🍬", name: "あたらしい商品", price: 100}));
+});
+$("menuSaveBtn").addEventListener("click", async () => {
+  const rows = [...document.querySelectorAll(".menu-edit-row")];
+  const next = [];
+  for(const row of rows){
+    const emoji = sanitize(row.querySelector(".m-emoji").value, 8) || "🍬";
+    const name = sanitize(row.querySelector(".m-name").value, 20);
+    const price = Math.floor(Number(row.querySelector(".m-price").value));
+    if(!name || !Number.isFinite(price) || price < 0){
+      await showAlert("メニューを確認してね", "商品名が空っぽか、値段が数字じゃない行があるよ。");
+      return;
+    }
+    next.push({emoji, name, price});
+  }
+  if(!next.length){ await showAlert("メニューを確認してね", "商品が1つもないよ。"); return; }
+  menu = next;
+  localStorage.setItem("kansuku_menu", JSON.stringify(menu));
+  payItem = "";
+  renderMenus();
+  renderMenuEditor();
+  toast("🍰 メニューを保存したよ！");
+});
+$("menuResetBtn").addEventListener("click", async () => {
+  const ok = await showConfirm("メニューを最初に戻す？",
+    "食パン300円／ドーナツ350円／ケーキ500円／うさぎ600円に戻すよ。",
+    "戻す");
+  if(!ok) return;
+  menu = DEFAULT_MENU.map(m => ({...m}));
+  localStorage.setItem("kansuku_menu", JSON.stringify(menu));
+  payItem = "";
+  renderMenus();
+  renderMenuEditor();
+  toast("🍰 メニューを最初に戻したよ");
+});
+
+/* ========== 店長設定：バックアップ ========== */
+$("backupExportBtn").addEventListener("click", () => {
+  const data = {};
+  for(let i = 0; i < localStorage.length; i++){
+    const key = localStorage.key(i);
+    if(key && key.startsWith("kansuku_")) data[key] = localStorage.getItem(key);
+  }
+  const payload = {app: "kansukuya", version: 2, exportedAt: new Date().toISOString(), data};
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type: "application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "kansukuya-backup-" + todayStr(0).replace(/-/g, "") + ".json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast("💾 バックアップを書き出したよ");
+});
+$("backupImportFile").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if(!file) return;
+  let parsed;
+  try{
+    parsed = JSON.parse(await file.text());
+  }catch(err){
+    await showAlert("読み込めなかったよ", "バックアップファイルじゃないみたい。書き出したJSONファイルを選んでね。");
+    return;
+  }
+  const data = (parsed && typeof parsed === "object" && parsed.data && typeof parsed.data === "object")
+    ? parsed.data : parsed;
+  const entries = Object.entries(data || {})
+    .filter(([k, v]) => k.startsWith("kansuku_") && (typeof v === "string" || typeof v === "number"));
+  if(!entries.length){
+    await showAlert("読み込めなかったよ", "カンスク屋のデータが入っていないファイルみたいだよ。");
+    return;
+  }
+  const ok = await showConfirm("バックアップを読み込む？",
+    entries.length + "個のデータを読み込むよ。今の予約・残高・売上・ポイントは、ファイルの中身に置き換わるよ。",
+    "読み込む", true);
+  if(!ok) return;
+  const oldKeys = [];
+  for(let i = 0; i < localStorage.length; i++){
+    const key = localStorage.key(i);
+    if(key && key.startsWith("kansuku_")) oldKeys.push(key);
+  }
+  oldKeys.forEach(k => localStorage.removeItem(k));
+  entries.forEach(([k, v]) => localStorage.setItem(k, String(v)));
+  initDefaults();
+  refreshAll();
+  toast("💾 バックアップを読み込んだよ！");
+});
+
+/* ========== 店長設定：リセット・全削除 ========== */
+function snapshotAll(){
+  const data = {};
+  for(let i = 0; i < localStorage.length; i++){
+    const key = localStorage.key(i);
+    if(key && key.startsWith("kansuku_")) data[key] = localStorage.getItem(key);
+  }
+  return data;
+}
+function restoreSnapshot(data){
+  const keys = [];
+  for(let i = 0; i < localStorage.length; i++){
+    const key = localStorage.key(i);
+    if(key && key.startsWith("kansuku_")) keys.push(key);
+  }
+  keys.forEach(k => localStorage.removeItem(k));
+  Object.entries(data).forEach(([k, v]) => localStorage.setItem(k, v));
+  initDefaults();
+  refreshAll();
+}
+$("salesResetBtn").addEventListener("click", async () => {
+  const ok1 = await showConfirm("売上をリセットする？",
+    "累計うりあげ " + yen(getNum("kansuku_total_sales", 0)) + " と、売上履歴を0に戻すよ。予約やポイントは消えないよ。",
+    "リセットする", true);
+  if(!ok1) return;
+  const ok2 = await showConfirm("ほんとうにいい？",
+    "もう一度確認だよ。リセットしたあとでも、「もとに戻す」で戻せるよ。",
+    "ほんとうにリセットする", true);
+  if(!ok2) return;
+  undoSnapshot = snapshotAll();
+  setNum("kansuku_total_sales", 0);
+  localStorage.setItem("kansuku_sales_log", "[]");
+  $("undoResetBtn").classList.remove("hidden");
+  renderManager();
+  toast("🧾 売上をリセットしたよ", "もとに戻す", () => $("undoResetBtn").click());
+});
+$("undoResetBtn").addEventListener("click", () => {
+  if(!undoSnapshot) return;
+  restoreSnapshot(undoSnapshot);
+  undoSnapshot = null;
+  $("undoResetBtn").classList.add("hidden");
+  toast("↩ リセットをもとに戻したよ");
+});
+$("allDeleteBtn").addEventListener("click", async () => {
+  const ok1 = await showConfirm("全データを削除する？",
+    "予約・残高・売上・ポイント・メニュー・生声、ぜんぶ消えて最初の状態に戻るよ。",
+    "削除する", true);
+  if(!ok1) return;
+  const ok2 = await showConfirm("ほんとうにぜんぶ消す？",
+    "消したあとでも、画面を閉じる前なら「もとに戻す」で戻せるよ。大事なデータは先にバックアップがおすすめだよ。",
+    "ほんとうに削除する", true);
+  if(!ok2) return;
+  undoSnapshot = snapshotAll();
+  Object.keys(undoSnapshot).forEach(k => localStorage.removeItem(k));
+  try{ await idbOp("readwrite", (s) => s.delete("payVoice")); }catch(e){ /* 同上 */ }
+  voiceCache = null;
+  renderVoiceStatus();
+  initDefaults();
+  $("undoResetBtn").classList.remove("hidden");
+  refreshAll();
+  toast("🗑 全データを削除したよ", "もとに戻す", () => $("undoResetBtn").click());
+});
+
+/* ========== 初期化 ========== */
+function refreshAll(){
+  menu = loadMenu();
+  payItem = "";
+  renderMenus();
+  renderMenuEditor();
+  renderBalance();
+  renderManager();
+  renderShopQr();
+  const payName = localStorage.getItem("kansuku_pay_name") || "";
+  $("payName").value = payName;
+  if(payName && !$("pointName").value) $("pointName").value = payName;
+}
+function init(){
+  initDefaults();
+  fillTimes($("reserveTime"));
+  fillTimes($("directTime"));
+  $("directDate").value = todayStr(0);
+  $("reserveDateCustom").value = todayStr(0);
+  refreshAll();
+  loadVoice();
+}
+init();
 </script>
 </body>
 </html>
